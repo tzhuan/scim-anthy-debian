@@ -30,53 +30,45 @@
 
 using namespace scim;
 
-class AnthyInstance;
-
 namespace scim_anthy {
 
 class Key2KanaConvertor : public Key2KanaConvertorBase
 {
 public:
-    Key2KanaConvertor                        (AnthyInstance    & anthy,
-                                              Key2KanaTableSet & tables);
-    virtual ~Key2KanaConvertor               ();
+    Key2KanaConvertor             (Key2KanaTableSet & tables);
+    virtual ~Key2KanaConvertor    ();
 
-    bool       can_append                    (const KeyEvent   & key,
-                                              bool               ignore_space = false);
-    bool       append                        (const KeyEvent   & key,
-                                              WideString       & result,
-                                              WideString       & pending,
-                                              String           & raw);
-    void       clear                         (void);
+    bool       can_append         (const KeyEvent & key);
 
-    bool       is_pending                    (void);
-    WideString get_pending                   (void);
-    WideString flush_pending                 (void);
-    void       reset_pending                 (const WideString & result,
-                                              const String     & raw);
-    void       set_pseudo_ascii_mode         (int                mode)
-        { m_pseudo_ascii_mode = mode; }
-    bool       is_pseudo_ascii_mode          (void)
-        { return m_is_in_pseudo_ascii_mode; }
-    bool       process_pseudo_ascii_mode     (const WideString & wstr);
-    void       reset_pseudo_ascii_mode       (void);
+    bool       append             (const KeyEvent & key,
+                                   WideString     & result,
+                                   WideString     & pending,
+                                   String         & raw);
+    bool       append             (const String   & str,
+                                   WideString     & result,
+                                   WideString     & pending);
+    void       clear              (void);
 
-private:
-    bool       append             (const String     & str,
-                                   WideString       & result,
-                                   WideString       & pending);
+    bool       is_pending         (void);
+    WideString get_pending        (void);
+    WideString flush_pending      (void);
+
+    void       set_case_sensitive (bool sens) { m_case_sensitive = sens; }
+    bool       get_case_sensitive (void)      { return m_case_sensitive; }
+
+    void       set_ten_key_type   (TenKeyType type);
+    TenKeyType get_ten_key_type   (void);
 
 private:
-    AnthyInstance     &m_anthy;
     Key2KanaTableSet  &m_tables;
 
+    // mode
+    bool               m_case_sensitive;
+    TenKeyType         m_ten_key_type;
+
     // state
-    KeyEvent           m_last_key;
     WideString         m_pending;
     Key2KanaRule       m_exact_match;
-    int                m_pseudo_ascii_mode;
-    bool               m_is_in_pseudo_ascii_mode;
-    bool               m_reset_pseudo_ascii_mode;
 };
 
 }

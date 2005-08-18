@@ -10,7 +10,7 @@
  *
  *  This program is distributed in the hope that it will be useful,
  *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICUoLAR PURPOSE.  See the
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
@@ -19,7 +19,6 @@
  */
 
 #define SCIM_ANTHY_USE_GTK
-#include <string.h>
 #include <scim.h>
 #include "scim_anthy_prefs.h"
 #include "scim_anthy_intl.h"
@@ -42,7 +41,7 @@ BoolConfigData config_bool_common [] =
         SCIM_ANTHY_CONFIG_CLOSE_CAND_WIN_ON_SELECT,
         SCIM_ANTHY_CONFIG_CLOSE_CAND_WIN_ON_SELECT_DEFAULT,
         SCIM_ANTHY_CONFIG_CLOSE_CAND_WIN_ON_SELECT_DEFAULT,
-        N_("Close candidate window when select a candidate _directly"),
+        N_("Close candidate window when select a candidate _directly."),
         NULL,
         NULL,
         NULL,
@@ -52,7 +51,7 @@ BoolConfigData config_bool_common [] =
         SCIM_ANTHY_CONFIG_LEARN_ON_MANUAL_COMMIT,
         SCIM_ANTHY_CONFIG_LEARN_ON_MANUAL_COMMIT_DEFAULT,
         SCIM_ANTHY_CONFIG_LEARN_ON_MANUAL_COMMIT_DEFAULT,
-        N_("Learn on _manual committing"),
+        N_("Learn on _manual committing."),
         NULL,
         NULL,
         NULL,
@@ -62,7 +61,7 @@ BoolConfigData config_bool_common [] =
         SCIM_ANTHY_CONFIG_LEARN_ON_AUTO_COMMIT,
         SCIM_ANTHY_CONFIG_LEARN_ON_AUTO_COMMIT_DEFAULT,
         SCIM_ANTHY_CONFIG_LEARN_ON_AUTO_COMMIT_DEFAULT,
-        N_("Learn on a_uto committing"),
+        N_("Learn on a_uto committing."),
         NULL,
         NULL,
         NULL,
@@ -95,42 +94,6 @@ BoolConfigData config_bool_common [] =
         N_("A_llow spliting romaji on editing preedit string"),
         NULL,
         N_("If this check is enabled, you can delete each letter."),
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_MODE,
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_MODE_DEFAULT,
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_MODE_DEFAULT,
-        N_("_Entering the pseudo ASCII input mode with capital letters."),
-        NULL,
-        N_("If this check is enabled, capital letters will becomes a trigger to enter the pseudo ASCII input mode."),
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR,
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR_DEFAULT,
-        SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR_DEFAULT,
-        N_("Insert a _blank with a blank key."),
-        NULL,
-        N_("If this check is enabled, a blank key will works to insert a blank when entering the pseudo ASCII input mode."),
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_PREDICT_ON_INPUT,
-        SCIM_ANTHY_CONFIG_PREDICT_ON_INPUT_DEFAULT,
-        SCIM_ANTHY_CONFIG_PREDICT_ON_INPUT_DEFAULT,
-        N_("_Show predicted candidates while inputting letters"),
-        NULL,
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_USE_DIRECT_KEY_ON_PREDICT,
-        SCIM_ANTHY_CONFIG_USE_DIRECT_KEY_ON_PREDICT_DEFAULT,
-        SCIM_ANTHY_CONFIG_USE_DIRECT_KEY_ON_PREDICT_DEFAULT,
-        N_("Use _direct select keys while predicting"),
-        NULL,
-        NULL,
         false,
     },
     {
@@ -168,16 +131,6 @@ BoolConfigData config_bool_common [] =
         SCIM_ANTHY_CONFIG_SHOW_PERIOD_STYLE_LABEL_DEFAULT,
         SCIM_ANTHY_CONFIG_SHOW_PERIOD_STYLE_LABEL_DEFAULT,
         N_("Show _period style label"),
-        NULL,
-        NULL,
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_SHOW_SYMBOL_STYLE_LABEL,
-        SCIM_ANTHY_CONFIG_SHOW_SYMBOL_STYLE_LABEL_DEFAULT,
-        SCIM_ANTHY_CONFIG_SHOW_SYMBOL_STYLE_LABEL_DEFAULT,
-        N_("Show _symbol style label"),
         NULL,
         NULL,
         NULL,
@@ -256,11 +209,11 @@ IntConfigData config_int_common [] =
         SCIM_ANTHY_CONFIG_NICOLA_TIME,
         SCIM_ANTHY_CONFIG_NICOLA_TIME_DEFAULT,
         SCIM_ANTHY_CONFIG_NICOLA_TIME_DEFAULT,
-        5, 1000, 1,
-        N_("_Simultaneous pressing time:"),
+        0, 10000, 1,
+        N_(""),
         N_("[msec]"),
         NULL,
-        N_("Time to regard as simultaneous key pressing."),
+        N_(""),
         NULL,
         false,
     },
@@ -320,16 +273,6 @@ StringConfigData config_string_common [] =
         false,
     },
     {
-        SCIM_ANTHY_CONFIG_SYMBOL_STYLE,
-        SCIM_ANTHY_CONFIG_SYMBOL_STYLE_DEFAULT,
-        SCIM_ANTHY_CONFIG_SYMBOL_STYLE_DEFAULT,
-        N_("Symb_ol input style: "),
-        NULL,
-        NULL,
-        NULL,
-        false,
-    },
-    {
         SCIM_ANTHY_CONFIG_SPACE_TYPE,
         SCIM_ANTHY_CONFIG_SPACE_TYPE_DEFAULT,
         SCIM_ANTHY_CONFIG_SPACE_TYPE_DEFAULT,
@@ -360,16 +303,6 @@ StringConfigData config_string_common [] =
         false,
     },
     {
-        SCIM_ANTHY_CONFIG_BEHAVIOR_ON_FOCUS_OUT,
-        SCIM_ANTHY_CONFIG_BEHAVIOR_ON_FOCUS_OUT_DEFAULT,
-        SCIM_ANTHY_CONFIG_BEHAVIOR_ON_FOCUS_OUT_DEFAULT,
-        N_("_Behavior on focus out:"),
-        NULL,
-        NULL,
-        NULL,
-        false,
-    },
-    {
         SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY,
         SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY_DEFAULT,
         SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY_DEFAULT,
@@ -390,56 +323,10 @@ StringConfigData config_string_common [] =
         false,
     },
     {
-        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY,
-        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY_DEFAULT,
-        N_("_Commit:"),
-        N_("Select commit keys"),
-        N_("The key events to commit the preedit string "
-           "with reversing the preference of learning. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY,
-        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
-        N_("Commit the _first segment:"),
-        N_("Select keys to commit the first segment"),
-        N_("The key events to commit the first segment "
-           "with reversing the preference of learning. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY,
-        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
-        N_("Commit the _selected segment:"),
-        N_("Select keys to commit the selected segment"),
-        N_("The key events to commit the selected segment "
-           "with reversing the preference of learning. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_DICT_ENCODING,
-        SCIM_ANTHY_CONFIG_DICT_ENCODING_DEFAULT,
-        SCIM_ANTHY_CONFIG_DICT_ENCODING_DEFAULT,
-        N_("En_coding of dictionary:"),
-        NULL,
-        N_("If you choose \"EUC-JP-MS\", interoperatability of documents "
-           "created on this system with Microsoft Windows may improve, "
-           "but it depends on the implementation of your operating system "
-           "and actual encoding of your dictionary."),
-        NULL,
-        false,
-    },
-    {
         SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND,
         SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND_DEFAULT,
         SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND_DEFAULT,
-        N_("\"_Edit dictionary\" command:"),
+        N_("_Edit dictionary command:"),
         NULL,
         NULL,
         NULL,
@@ -449,7 +336,7 @@ StringConfigData config_string_common [] =
         SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND,
         SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND_DEFAULT,
         SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND_DEFAULT,
-        N_("\"_Add word\" command:"),
+        N_("_Add word command:"),
         NULL,
         NULL,
         NULL,
@@ -482,120 +369,6 @@ StringConfigData config_string_common [] =
         N_("_Selected segment:"),
         NULL,
         NULL,
-        NULL,
-        false,
-    },
-    {
-        NULL,
-        "",
-        "",
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        false,
-    },
-};
-
-StringConfigData config_keyboards_mode [] =
-{
-    {
-        SCIM_ANTHY_CONFIG_ON_OFF_KEY,
-        SCIM_ANTHY_CONFIG_ON_OFF_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_ON_OFF_KEY_DEFAULT,
-        N_("Toggle on/off"),
-        N_("Select toggle on/off keys"),
-        N_("The key events to toggle on/off Japanese mode. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CIRCLE_INPUT_MODE_KEY,
-        SCIM_ANTHY_CONFIG_CIRCLE_INPUT_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CIRCLE_INPUT_MODE_KEY_DEFAULT,
-        N_("Circle input mode"),
-        N_("Select circle input mode keys"),
-        N_("The key events to circle input mode. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY,
-        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY_DEFAULT,
-        N_("Circle kana mode"),
-        N_("Select circle kana mode keys"),
-        N_("The key events to circle kana mode. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY,
-        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY_DEFAULT,
-        N_("Latin mode"),
-        N_("Select Latin mode keys"),
-        N_("The key events to switch input mode to Latin. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY,
-        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY_DEFAULT,
-        N_("Wide Latin mode"),
-        N_("Select wide Latin mode keys"),
-        N_("The key events to switch input mode to wide Latin. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY,
-        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY_DEFAULT,
-        N_("Hiragana mode"),
-        N_("Select hiragana mode keys"),
-        N_("The key events to switch input mode to hiragana. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY,
-        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY_DEFAULT,
-        N_("Katakana mode"),
-        N_("Select katakana mode keys"),
-        N_("The key events to switch input mode to katakana. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_HALF_KATAKANA_MODE_KEY,
-        SCIM_ANTHY_CONFIG_HALF_KATAKANA_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_HALF_KATAKANA_MODE_KEY_DEFAULT,
-        N_("Half katakana mode"),
-        N_("Select half katakana mode keys"),
-        N_("The key events to switch input mode to half katakana. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CANCEL_PSEUDO_ASCII_MODE_KEY,
-        SCIM_ANTHY_CONFIG_CANCEL_PSEUDO_ASCII_MODE_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CANCEL_PSEUDO_ASCII_MODE_KEY_DEFAULT,
-        N_("Pseudo ASCII mode cancel"),
-        N_("Select pseudo ASCII mode cancel key"),
-        N_("The key events to cancel the pseudo ASCII mode."),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY,
-        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY_DEFAULT,
-        N_("Circle typing method"),
-        N_("Select circle typing method keys"),
-        N_("The key events to circle typing method. "),
         NULL,
         false,
     },
@@ -694,42 +467,12 @@ StringConfigData config_keyboards_edit [] =
         false,
     },
     {
-        SCIM_ANTHY_CONFIG_PREDICT_KEY,
-        SCIM_ANTHY_CONFIG_PREDICT_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_PREDICT_KEY_DEFAULT,
-        N_("Predict"),
-        N_("Select predict keys"),
-        N_("The key events to predict a word or sentence from already inserted text. "),
-        NULL,
-        false,
-    },
-    {
         SCIM_ANTHY_CONFIG_CANCEL_KEY,
         SCIM_ANTHY_CONFIG_CANCEL_KEY_DEFAULT,
         SCIM_ANTHY_CONFIG_CANCEL_KEY_DEFAULT,
         N_("Cancel"),
         N_("Select cancel keys"),
         N_("The key events to cancel preediting or converting. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CANCEL_ALL_KEY,
-        SCIM_ANTHY_CONFIG_CANCEL_ALL_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CANCEL_ALL_KEY_DEFAULT,
-        N_("Cancel all"),
-        N_("Select cancel all keys"),
-        N_("The key events to return to initial state. "),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_RECONVERT_KEY,
-        SCIM_ANTHY_CONFIG_RECONVERT_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_RECONVERT_KEY_DEFAULT,
-        N_("Reconvert"),
-        N_("Select reconvert keys"),
-        N_("The key events to reconvert the commited string in selection. "),
         NULL,
         false,
     },
@@ -782,9 +525,9 @@ StringConfigData config_keyboards_caret [] =
         SCIM_ANTHY_CONFIG_MOVE_CARET_FORWARD_KEY,
         SCIM_ANTHY_CONFIG_MOVE_CARET_FORWARD_KEY_DEFAULT,
         SCIM_ANTHY_CONFIG_MOVE_CARET_FORWARD_KEY_DEFAULT,
-        N_("Move forward"),
-        N_("Select move caret forward keys"),
-        N_("The key events to move the caret forward. "),
+        N_("Move to forward"),
+        N_("Select move caret to forward keys"),
+        N_("The key events to move the caret to forward. "),
         NULL,
         false,
     },
@@ -792,9 +535,9 @@ StringConfigData config_keyboards_caret [] =
         SCIM_ANTHY_CONFIG_MOVE_CARET_BACKWARD_KEY,
         SCIM_ANTHY_CONFIG_MOVE_CARET_BACKWARD_KEY_DEFAULT,
         SCIM_ANTHY_CONFIG_MOVE_CARET_BACKWARD_KEY_DEFAULT,
-        N_("Move backward"),
-        N_("Select move caret backward keys"),
-        N_("The key events to move the caret backward. "),
+        N_("Move to backward"),
+        N_("Select move caret to backward keys"),
+        N_("The key events to move the caret to backward. "),
         NULL,
         false,
     },
@@ -1095,26 +838,6 @@ StringConfigData config_keyboards_direct_select [] =
 StringConfigData config_keyboards_converting [] =
 {
     {
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_FORWARD_KEY,
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_FORWARD_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_FORWARD_KEY_DEFAULT,
-        N_("Convert character type forward"),
-        N_("Select keys to convert character type forward"),
-        N_("Rotate character type forward."),
-        NULL,
-        false,
-    },
-    {
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_BACKWARD_KEY,
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_BACKWARD_KEY_DEFAULT,
-        SCIM_ANTHY_CONFIG_CONV_CHAR_TYPE_BACKWARD_KEY_DEFAULT,
-        N_("Convert character type backward"),
-        N_("Select keys to convert character type backward"),
-        N_("Rotate character type backward."),
-        NULL,
-        false,
-    },
-    {
         SCIM_ANTHY_CONFIG_CONV_TO_HIRAGANA_KEY,
         SCIM_ANTHY_CONFIG_CONV_TO_HIRAGANA_KEY_DEFAULT,
         SCIM_ANTHY_CONFIG_CONV_TO_HIRAGANA_KEY_DEFAULT,
@@ -1186,6 +909,80 @@ StringConfigData config_keyboards_converting [] =
     },
 };
 
+StringConfigData config_keyboards_mode [] =
+{
+    {
+        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY,
+        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_CIRCLE_KANA_MODE_KEY_DEFAULT,
+        N_("Circle kana mode"),
+        N_("Select circle kana mode keys"),
+        N_("The key events to circle kana mode. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY,
+        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_LATIN_MODE_KEY_DEFAULT,
+        N_("Latin mode"),
+        N_("Select latin mode keys"),
+        N_("The key events to toggle latin mode. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY,
+        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_WIDE_LATIN_MODE_KEY_DEFAULT,
+        N_("Wide latin mode"),
+        N_("Select wide latin mode keys"),
+        N_("The key events to toggle wide latin mode. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY,
+        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_HIRAGANA_MODE_KEY_DEFAULT,
+        N_("Hiragana mode"),
+        N_("Select hiragana mode keys"),
+        N_("The key events to switch to hiragana mode. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY,
+        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_KATAKANA_MODE_KEY_DEFAULT,
+        N_("Katakana mode"),
+        N_("Select katakana mode keys"),
+        N_("The key events to switch to katakana mode. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY,
+        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_CIRCLE_TYPING_METHOD_KEY_DEFAULT,
+        N_("Circle typing method"),
+        N_("Select circle typing method keys"),
+        N_("The key events to circle typing method. "),
+        NULL,
+        false,
+    },
+    {
+        NULL,
+        "",
+        "",
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        false,
+    },
+};
+
 StringConfigData config_keyboards_dict [] =
 {
     {
@@ -1205,6 +1002,53 @@ StringConfigData config_keyboards_dict [] =
         N_("Add a word"),
         N_("Select add a word keys"),
         N_("The key events to launch the tool to add a word. "),
+        NULL,
+        false,
+    },
+    {
+        NULL,
+        "",
+        "",
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        false,
+    },
+};
+
+StringConfigData config_keyboards_reverse_learning [] =
+{
+    {
+        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY,
+        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY_DEFAULT,
+        N_("_Commit:"),
+        N_("Select commit keys"),
+        N_("The key events to commit the preedit string "
+           "with reversing the preference of learning. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY,
+        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
+        N_("Commit the _first segment:"),
+        N_("Select keys to commit the first segment"),
+        N_("The key events to commit the first segment "
+           "with reversing the preference of learning. "),
+        NULL,
+        false,
+    },
+    {
+        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY,
+        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
+        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY_DEFAULT,
+        N_("Commit the _selected segment:"),
+        N_("Select keys to commit the selected segment"),
+        N_("The key events to commit the selected segment "
+           "with reversing the preference of learning. "),
         NULL,
         false,
     },
@@ -1275,65 +1119,4 @@ ColorConfigData config_color_common [] =
         false,
     },
 };
-
-BoolConfigData *
-find_bool_config_entry (const char *config_key)
-{
-    if (!config_key)
-        return NULL;
-
-    for (unsigned int i = 0; config_bool_common[i].key; i++) {
-        BoolConfigData *entry = &config_bool_common[i];
-        if (entry->key && !strcmp (entry->key, config_key))
-            return entry;
-    }
-
-    return NULL;
-}
-
-IntConfigData *
-find_int_config_entry (const char *config_key)
-{
-    if (!config_key)
-        return NULL;
-
-    for (unsigned int i = 0; config_int_common[i].key; i++) {
-        IntConfigData *entry = &config_int_common[i];
-        if (entry->key && !strcmp (entry->key, config_key))
-            return entry;
-    }
-
-    return NULL;
-}
-
-StringConfigData *
-find_string_config_entry (const char *config_key)
-{
-    if (!config_key)
-        return NULL;
-
-    for (unsigned int i = 0; config_string_common[i].key; i++) {
-        StringConfigData *entry = &config_string_common[i];
-        if (entry->key && !strcmp (entry->key, config_key))
-            return entry;
-    }
-
-    return NULL;
-}
-
-ColorConfigData *
-find_color_config_entry (const char *config_key)
-{
-    if (!config_key)
-        return NULL;
-
-    for (unsigned int i = 0; config_color_common[i].fg_key; i++) {
-        ColorConfigData *entry = &config_color_common[i];
-        if (entry->fg_key && !strcmp (entry->fg_key, config_key))
-            return entry;
-    }
-
-    return NULL;
-}
-
 }

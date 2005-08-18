@@ -29,9 +29,6 @@
 #include "scim_anthy_reading.h"
 #include "scim_anthy_conversion.h"
 
-#define SCIM_ANTHY_PSEUDO_ASCII_TRIGGERED_CAPITALIZED			(1 << 0)
-#define SCIM_ANTHY_PSEUDO_ASCII_TRIGGERED_COUPLE_OF_CAPITAL		(1 << 1)
-
 using namespace scim;
 
 class AnthyInstance;
@@ -46,10 +43,16 @@ typedef enum {
     SCIM_ANTHY_MODE_WIDE_LATIN,
 } InputMode;
 
+typedef enum {
+    SCIM_ANTHY_NONE_ON_PERIOD,
+    SCIM_ANTHY_CONVERT_ON_PERIOD,
+    SCIM_ANTHY_COMMIT_ON_PERIOD,
+} BehaviorOnPeriod;
+
 class Preedit
 {
 public:
-    Preedit (AnthyInstance &anthy);
+    Preedit (AnthyInstance &anthy, Key2KanaTableSet & tables);
     virtual ~Preedit ();
 
     // getting status
@@ -60,30 +63,21 @@ public:
 
     virtual bool          is_preediting          (void);
     virtual bool          is_converting          (void);
-    virtual bool          is_predicting          (void);
-    virtual bool          is_reconverting        (void);
 
-    // for handling the preedit string
+    // manipulating the preedit string
     virtual bool          can_process_key_event  (const KeyEvent & key);
     // return true if commiting is needed.
     virtual bool          process_key_event      (const KeyEvent & key);
-    virtual bool          append                 (const KeyEvent & key,
-                                                  const String   & string);
     virtual void          erase                  (bool backward = true);
     virtual void          finish                 (void);
 
-    // for handling the conversion string
+    // manipulating the conversion string
     virtual void          convert                (CandidateType type
-                                                  = SCIM_ANTHY_CANDIDATE_DEFAULT,
-                                                  bool single_segment = false);
-    virtual void          convert                (const WideString &source,
+                                                  = SCIM_ANTHY_CANDIDATE_NORMAL,
                                                   bool single_segment = false);
     virtual void          revert                 (void);
     virtual void          commit                 (int  segment_id = -1,
                                                   bool lean       = true);
-
-    // for prediction
-    virtual void          predict                (void);
 
     // segments of the converted sentence
     virtual int           get_nr_segments        (void);
@@ -101,55 +95,51 @@ public:
     virtual void          select_candidate       (int candidate_id,
                                                   int segment_id = -1);
 
-    // for handling the caret
+    // manipulating the caret
     virtual unsigned int  get_caret_pos          (void);
-    virtual void          set_caret_pos          (unsigned int   pos);
-    virtual void          move_caret             (int            len);
+    virtual void          set_caret_pos          (unsigned int pos);
+    virtual void          move_caret             (int len);
 
-    // clear all or part of the string.
-    virtual void          clear                  (int segment_id = -1);
+    // clear all string
+    virtual void          clear                  (void);
 
-    // preferences
-    virtual void          set_input_mode         (InputMode      mode);
+    // preference
+    virtual void          set_input_mode         (InputMode mode);
     virtual InputMode     get_input_mode         (void);
-    virtual void          set_typing_method      (TypingMethod   method);
+    virtual void          set_typing_method      (TypingMethod method,
+                                                  Key2KanaTable *fund_table
+                                                  = NULL);
     virtual TypingMethod  get_typing_method      (void);
-    virtual void          set_period_style       (PeriodStyle    style);
-    virtual PeriodStyle   get_period_style       (void);
-    virtual void          set_comma_style        (CommaStyle     style);
-    virtual CommaStyle    get_comma_style        (void);
-    virtual void          set_bracket_style      (BracketStyle   style);
-    virtual BracketStyle  get_bracket_style      (void);
-    virtual void          set_slash_style        (SlashStyle     style);
-    virtual SlashStyle    get_slash_style        (void);
-    virtual void          set_symbol_width       (bool           half);
-    virtual bool          get_symbol_width       (void);
-    virtual void          set_number_width       (bool           half);
-    virtual bool          get_number_width       (void);
-    virtual void          set_pseudo_ascii_mode  (int            mode);
-    virtual bool          is_pseudo_ascii_mode   (void);
-    virtual void          reset_pseudo_ascii_mode(void);
-    virtual void          set_dict_encoding      (String         type);
+    virtual void          set_ten_key_type       (TenKeyType type);
+    virtual TenKeyType    get_ten_key_type       (void);
+    virtual void          set_behavior_on_period (BehaviorOnPeriod behavior);
+    virtual BehaviorOnPeriod
+                          get_behavior_on_period (void);
+    virtual void          set_allow_split_romaji (bool allow);
+    virtual bool          get_allow_split_romaji (void);
 
 private:
-    void                  get_reading_substr     (WideString   & substr,
-                                                  unsigned int   start,
-                                                  unsigned int   len,
-                                                  CandidateType  type);
-    bool                  is_comma_or_period     (const String & str);
+    void          get_reading_substr             (WideString & substr,
+                                                  unsigned int start,
+                                                  unsigned int len,
+                                                  CandidateType type);
+    bool          is_comma_or_period             (const String & str);
 
 private:
     AnthyInstance    &m_anthy;
 
     // converter objects
+    Key2KanaTableSet &m_key2kana_tables;
     Reading           m_reading;
     Conversion        m_conversion;
 
     // mode flags
     InputMode         m_input_mode;
+    BehaviorOnPeriod  m_behavior_on_period;
+    bool              m_romaji_allow_split;
 
-    // source string for reconversion
-    WideString        m_source;
+    unsigned int      m_preedit_fg_color;
+    unsigned int      m_preedit_bg_color;
 };
 
 }

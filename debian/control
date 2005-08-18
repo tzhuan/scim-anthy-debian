@@ -1,24 +1,17 @@
 Source: scim-anthy
 Section: utils
 Priority: optional
-Maintainer: Rolf Leggewie <foss@rolf.leggewie.biz>
-Uploaders: Ikuya Awashiro <ikuya@oooug.jp>, Osamu Aoki <osamu@debian.org>
-Build-Depends: debhelper (>= 7.0.50~), libanthy-dev,
- scim (>= 1.4.6), libscim-dev (>= 1.4.14-2), autotools-dev, pkg-config,
- dh-autoreconf, libltdl-dev
-Standards-Version: 3.9.4
-Homepage: http://sourceforge.jp/projects/scim-imengine/
-Vcs-Git: git://git.debian.org/collab-maint/scim-anthy.git
-Vcs-Browser: http://git.debian.org/?p=collab-maint/scim-anthy.git
+Maintainer: Ikuya Awashiro <ikuya@oooug.jp>
+Build-Depends: debhelper (>= 4.0.0), dpatch (>= 1.11), libanthy-dev, scim (>= 1.3), scim-dev (>= 1.3), gettext, autotools-dev, pkg-config
+Standards-Version: 3.6.2
 
 Package: scim-anthy
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, anthy, scim (<< 1.5)
-Recommends: kasumi
+Depends: ${shlibs:Depends}, anthy, scim (<< 1.5), im-switch 
+Suggests: kasumi
 Description: SCIM IMEngine module for Anthy
  Smart Common Input Method platform (SCIM) is an input method server
  and a development platform to make Input Method developers' lives
  easier.
- .
- Anthy is a simple and secure input method in Japanese.
+ Anthy is simple and secure input method in Japanese.
  scim-anthy connects Anthy to SCIM.

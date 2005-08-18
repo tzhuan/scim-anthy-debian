@@ -1,16 +1,16 @@
 # Process this file with autoconf to produce a configure script.
 AC_PREREQ(2.59)
 
-AC_INIT(scim-anthy, 1.2.7, ashie@homa.ne.jp)
+AC_INIT(scim-anthy, 0.6.1, poincare@ikezoe.net)
 AC_CONFIG_SRCDIR([configure.ac])
 
 # Save this value here, since automake will set cflags and cxxflags later
 cflags_set=${CFLAGS+set}
 cppflags_set=${CPPFLAGS+set}
 
-SCIM_ANTHY_MAJOR_VERSION=1
-SCIM_ANTHY_MINOR_VERSION=2
-SCIM_ANTHY_MICRO_VERSION=7
+SCIM_ANTHY_MAJOR_VERSION=0
+SCIM_ANTHY_MINOR_VERSION=6
+SCIM_ANTHY_MICRO_VERSION=1
 
 SCIM_ANTHY_VERSION=$SCIM_ANTHY_MAJOR_VERSION.$SCIM_ANTHY_MINOR_VERSION.$SCIM_ANTHY_MICRO_VERSION
 
@@ -24,7 +24,7 @@ AM_INIT_AUTOMAKE(1.9)
 AM_CONFIG_HEADER(config.h)
 
 # Init gettext
-ALL_LINGUAS="de ja"
+ALL_LINGUAS="ja"
 AM_GNU_GETTEXT
 
 GETTEXT_PACKAGE=scim-anthy
@@ -47,7 +47,7 @@ AC_TYPE_SIZE_T
 
 # Checks for libraries.
 
-SCIM_VERSION=1.2.0
+SCIM_VERSION=0.99.8
 
 PKG_CHECK_MODULES(SCIM,[scim >= $SCIM_VERSION])
 
@@ -84,25 +84,9 @@ ANTHY_CFLAGS=""
 AC_SUBST(ANTHY_LIBS)
 AC_SUBST(ANTHY_CFLAGS)
 
-# Check gtk2
-PKG_CHECK_MODULES(GTK2, [gtk+-2.0 >= 2.4.0],
-                        [HAS_GTK=yes],
-                        [HAS_GTK=no])
-
-AM_CONDITIONAL(SCIM_BUILD_HELPER, [test "$HAS_GTK" = "yes"])
-
-if test "$HAS_GTK" = "yes"; then
-  SCIM_BUILD_HELPER=1
-else
-  SCIM_BUILD_HELPER=0
-fi
-
-AC_SUBST(SCIM_BUILD_HELPER)
-
 # libtool option to control which symbols are exported
 # right now, symbols starting with _ are not exported
 LIBTOOL_EXPORT_OPTIONS='-export-symbols-regex "^[[^_]].*"'
-AC_SUBST(LIBTOOL_EXPORT_OPTIONS)
 
 # Extra args.
 AC_ARG_ENABLE(debug,

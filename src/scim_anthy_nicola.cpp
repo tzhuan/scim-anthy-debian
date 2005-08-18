@@ -27,47 +27,21 @@
 
 using namespace scim_anthy;
 
-NicolaConvertor::NicolaConvertor (AnthyInstance &anthy,
-                                  Key2KanaTableSet &tables)
-    : m_tables            (tables),
+NicolaConvertor::NicolaConvertor (AnthyInstance &anthy)
+    : //m_tables            (tables),
       m_anthy             (anthy),
-      m_timer_id          (0),
-      m_processing_timeout(false)
+      m_case_sensitive    (false),
+      m_ten_key_type      (SCIM_ANTHY_TEN_KEY_FOLLOW_MODE)
 {
 }
 
 NicolaConvertor::~NicolaConvertor ()
 {
-    if (m_timer_id > 0)
-        m_anthy.timeout_remove (m_timer_id);
 }
 
 bool
-NicolaConvertor::can_append (const KeyEvent & key,
-                             bool             ignore_space)
+NicolaConvertor::can_append (const KeyEvent & key)
 {
-    if (key == m_through_key_event) {
-        m_through_key_event = KeyEvent ();
-        return false;
-    }
-
-    if (m_processing_timeout &&
-        m_prev_char_key.empty () && !m_prev_thumb_key.empty())
-    {
-        emit_key_event (m_prev_thumb_key);
-        m_prev_thumb_key = KeyEvent ();
-        return false;
-    }
-
-    if (key.is_key_release () &&
-        (key.code != m_prev_char_key.code &&
-         key.code != m_prev_thumb_key.code &&
-         key.code != m_repeat_char_key.code &&
-         key.code != m_repeat_thumb_key.code))
-    {
-        return false;
-    }
-
     if (is_repeating ()) {
         if (key.is_key_press () &&
             (key == m_repeat_char_key || key == m_repeat_thumb_key) &&
@@ -75,6 +49,11 @@ NicolaConvertor::can_append (const KeyEvent & key,
         {
             return false;
         }
+    }
+
+    if (key == m_through_key_event) {
+        m_through_key_event = KeyEvent ();
+        return false;
     }
 
     // ignore short cut keys of apllication.
@@ -85,7 +64,7 @@ NicolaConvertor::can_append (const KeyEvent & key,
     }
 
     if (isprint (key.get_ascii_code ()) &&
-        (ignore_space || !isspace (key.get_ascii_code ())))
+        !isspace (key.get_ascii_code ()))
     {
         return true;
     }
@@ -102,106 +81,40 @@ NicolaConvertor::search (const KeyEvent key,
                          WideString &result,
                          String &raw)
 {
+    NicolaRule *table = scim_anthy_nicola_table;
+
     raw = key.get_ascii_code ();
 
     String str1;
-    if (get_case_sensitive ())
+    if (m_case_sensitive)
         str1 = raw;
     else
         str1 = tolower (key.get_ascii_code ());
 
-    std::vector<Key2KanaTable*> &tables = m_tables.get_tables();
-    for (unsigned int j = 0; j < tables.size (); j++) {
-        if (!tables[j])
-            continue;
+    for (unsigned int i = 0; table[i].key; i++) {
+        String str2 = table[i].key;
+        for (unsigned int j = 0; !m_case_sensitive && j < str2.length (); j++)
+            str2[j] = tolower (str2[j]);
 
-        Key2KanaRules &rules = tables[j]->get_table ();
-
-        for (unsigned int i = 0; i < rules.size (); i++) {
-            String str2 = rules[i].get_sequence ();
-
-            for (unsigned int k = 0;
-                 !get_case_sensitive () && k < str2.length ();
-                 k++)
-            {
-                str2[k] = tolower (str2[k]);
-            }
-
-            if (str1 == str2) {
-                switch (shift_type) {
-                case SCIM_ANTHY_NICOLA_SHIFT_RIGHT:
-                    result = utf8_mbstowcs (rules[i].get_result (2));
-                    break;
-                case SCIM_ANTHY_NICOLA_SHIFT_LEFT:
-                    result = utf8_mbstowcs (rules[i].get_result (1));
-                    break;
-                default:
-                    result = utf8_mbstowcs (rules[i].get_result (0));
-                    break;
-                }
+        if (str1 == str2) {
+            switch (shift_type) {
+            case SCIM_ANTHY_NICOLA_SHIFT_RIGHT:
+                result = utf8_mbstowcs (table[i].right_shift);
+                break;
+            case SCIM_ANTHY_NICOLA_SHIFT_LEFT:
+                result = utf8_mbstowcs (table[i].left_shift);
+                break;
+            default:
+                result = utf8_mbstowcs (table[i].single);
                 break;
             }
+            break;
         }
     }
 
     if (result.empty ()) {
         result = utf8_mbstowcs (raw);
     }
-}
-
-bool
-NicolaConvertor::handle_voiced_consonant  (WideString & result,
-                                           WideString & pending)
-{
-    VoicedConsonantRule *table = scim_anthy_voiced_consonant_table;
-
-    if (result.empty ())
-        return false;
-
-    if (m_pending.empty ()) {
-        for (unsigned int i = 0; table[i].string; i++) {
-            if (result == utf8_mbstowcs (table[i].string)) {
-                pending = m_pending = result;
-                result = WideString ();
-                return false;
-            }
-        }
-
-    } else if (result == utf8_mbstowcs ("\xE3\x82\x9B")) {
-        // voiced consonant
-        for (unsigned int i = 0; table[i].string; i++) {
-            if (m_pending == utf8_mbstowcs (table[i].string)) {
-                result = utf8_mbstowcs (table[i].voiced);
-                m_pending = WideString ();
-                return false;
-            }
-        }
-        return true;
-
-    } else if (result == utf8_mbstowcs ("\xE3\x82\x9C")) {
-        // half voiced consonant
-        for (unsigned int i = 0; table[i].string; i++) {
-            if (m_pending == utf8_mbstowcs (table[i].string)) {
-                result = utf8_mbstowcs (table[i].half_voiced);
-                m_pending = WideString ();
-                return false;
-            }
-        }
-        return true;
-
-    } else {
-        m_pending = WideString ();
-        for (unsigned int i = 0; table[i].string; i++) {
-            if (result == utf8_mbstowcs (table[i].string)) {
-                pending = m_pending = result;
-                result = WideString ();
-                return true;
-            }
-        }
-        return true;
-    }
-
-    return false;
 }
 
 bool
@@ -225,16 +138,14 @@ NicolaConvertor::is_thumb_key (const KeyEvent key)
 bool
 NicolaConvertor::is_left_thumb_key (const KeyEvent key)
 {
-    return util_match_key_event (m_anthy.get_factory()->m_left_thumb_keys,
-                                 key,
+    return util_match_key_event (m_anthy.get_factory()->m_left_thumb_keys, key,
                                  0xFFFF);
 }
 
 bool
 NicolaConvertor::is_right_thumb_key (const KeyEvent key)
 {
-    return util_match_key_event (m_anthy.get_factory()->m_right_thumb_keys,
-                                 key,
+    return util_match_key_event (m_anthy.get_factory()->m_right_thumb_keys, key,
                                  0xFFFF);
 }
 
@@ -256,13 +167,11 @@ NicolaConvertor::on_key_repeat (const KeyEvent key,
 {
     if (key.is_key_release ()) {
         if (!m_repeat_char_key.empty ())
-            emit_key_event (key);
+            emmit_key_event (key);
         m_repeat_char_key  = KeyEvent ();
         m_repeat_thumb_key = KeyEvent ();
         m_prev_char_key    = KeyEvent ();
-#if 1
         m_prev_thumb_key   = KeyEvent ();
-#endif
 
     } else if (key == m_repeat_char_key || key == m_repeat_thumb_key) {
         if (!m_repeat_char_key.empty ()) {
@@ -278,14 +187,14 @@ NicolaConvertor::on_key_repeat (const KeyEvent key,
         m_repeat_thumb_key = KeyEvent ();
         m_prev_char_key    = key;
         m_prev_thumb_key   = KeyEvent ();
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alarm (m_e_time_char);
 
     } else if (key == m_prev_thumb_key) {
         m_repeat_char_key  = KeyEvent ();
         m_repeat_thumb_key = KeyEvent ();
         m_prev_char_key    = KeyEvent ();
         m_prev_thumb_key   = key;
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alarm (m_e_time_thumb);
 
     } else {
         m_repeat_char_key  = KeyEvent ();
@@ -333,10 +242,8 @@ NicolaConvertor::on_both_key_pressed (const KeyEvent key,
                 search (m_prev_char_key, get_thumb_key_type (m_prev_thumb_key),
                         result, raw);
                 m_prev_char_key  = key;
-#if 1
                 m_prev_thumb_key = KeyEvent ();
-#endif
-                set_alarm (m_anthy.get_factory()->m_nicola_time);
+                // set_alarm (m_e_char_time);
             }
 
         } else {
@@ -351,9 +258,7 @@ NicolaConvertor::on_both_key_pressed (const KeyEvent key,
                 search (m_prev_char_key, get_thumb_key_type (m_prev_thumb_key),
                         result, raw);
                 m_prev_char_key  = KeyEvent ();
-#if 1
                 m_prev_thumb_key = KeyEvent ();
-#endif
             }
         }
 
@@ -364,7 +269,7 @@ NicolaConvertor::on_both_key_pressed (const KeyEvent key,
             m_prev_char_key  = KeyEvent ();
             m_prev_thumb_key = key;
             gettimeofday (&m_time_thumb, NULL);
-            set_alarm (m_anthy.get_factory()->m_nicola_time);
+            // set_alarm (m_e_time_thumb);
 
         } else {
             search (m_prev_char_key, get_thumb_key_type (m_prev_thumb_key),
@@ -387,17 +292,15 @@ NicolaConvertor::on_thumb_key_pressed (const KeyEvent key,
                                        String &raw)
 {
     if (key.is_key_press () && key == m_prev_thumb_key) {
-#if 1
         m_repeat_thumb_key = key;
-#endif
 
     } else if (is_thumb_key (key) && key.is_key_release ()) {
-        emit_key_event (m_prev_thumb_key); // key press event
-        emit_key_event (key);              // key release event
+        emmit_key_event (m_prev_thumb_key);
+        emmit_key_event (key);
         m_prev_thumb_key = KeyEvent ();
 
     } else if (is_thumb_key (key) & key.is_key_press ()) {
-        emit_key_event (m_prev_thumb_key);
+        emmit_key_event (m_prev_thumb_key);
         m_prev_thumb_key = key;
         gettimeofday (&m_time_thumb, NULL);
 
@@ -432,12 +335,12 @@ NicolaConvertor::on_char_key_pressed (const KeyEvent key,
                 result, raw);
         m_prev_char_key = key;
         gettimeofday (&m_time_char, NULL);
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alram (m_e_time_char);
 
     } else if (is_thumb_key (key) && key.is_key_press ()) {
         m_prev_thumb_key = key;
         gettimeofday (&m_time_thumb, NULL);
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alram (m_e_time_thumb);
 
     } else if (key.is_key_release () && key == m_prev_char_key) {
         search (m_prev_char_key, SCIM_ANTHY_NICOLA_SHIFT_NONE,
@@ -460,11 +363,11 @@ NicolaConvertor::on_no_key_pressed (const KeyEvent key)
     if (is_char_key (key)) {
         m_prev_char_key = key;
         gettimeofday (&m_time_char, NULL);
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alarm (m_e_time_char);
     } else if (is_thumb_key (key)) {
         m_prev_thumb_key = key;
         gettimeofday (&m_time_thumb, NULL);
-        set_alarm (m_anthy.get_factory()->m_nicola_time);
+        // set_alarm (m_e_time_thumb);
     }
 }
 
@@ -475,43 +378,12 @@ NicolaConvertor::is_repeating (void)
 }
 
 void
-NicolaConvertor::emit_key_event (const KeyEvent & key)
+NicolaConvertor::emmit_key_event (const KeyEvent & key)
 {
     m_through_key_event = key;
 
     //m_anthy.forward_key_event (key);
     m_anthy.process_key_event (key);
-}
-
-static void
-timeout_emit_key_event (void *data)
-{
-    NicolaConvertor *nicola = static_cast<NicolaConvertor*> (data);
-    nicola->process_timeout ();
-}
-
-void
-NicolaConvertor::process_timeout (void)
-{
-    m_processing_timeout = true;
-    if (!m_prev_char_key.empty ())
-        m_anthy.process_key_event (m_prev_char_key);
-    else if (!m_prev_thumb_key.empty ())
-        m_anthy.process_key_event (m_prev_thumb_key);
-    m_processing_timeout = false;
-}
-
-void
-NicolaConvertor::set_alarm (int time_msec)
-{
-    if (time_msec < 5)
-        time_msec = 5;
-    if (time_msec > 1000)
-        time_msec = 1000;
-
-    m_timer_id = m_anthy.timeout_add (time_msec,
-                                      timeout_emit_key_event,
-                                      (void *) this);
 }
 
 bool
@@ -520,51 +392,6 @@ NicolaConvertor::append (const KeyEvent & key,
                          WideString & pending,
                          String &raw)
 {
-    if (m_timer_id > 0) {
-        m_anthy.timeout_remove (m_timer_id);
-        m_timer_id = 0;
-    }
-
-    if (m_processing_timeout) {
-        search (m_prev_char_key,
-                get_thumb_key_type (m_prev_thumb_key),
-                result, raw);
-        if (m_prev_thumb_key.empty ()) {
-            m_prev_char_key  = KeyEvent ();
-            m_prev_thumb_key = KeyEvent ();
-        } else {
-            m_repeat_char_key  = m_prev_char_key;
-            m_repeat_thumb_key = m_prev_thumb_key;
-        }
-        return handle_voiced_consonant (result, pending);
-    }
-
-    if (key.is_key_press () && util_key_is_keypad (key)) {
-        util_keypad_to_string (raw, key);
-
-        // convert key pad string to wide
-        WideString wide;
-        String ten_key_type = m_anthy.get_factory()->m_ten_key_type;
-        if ((ten_key_type == "FollowMode" &&
-             (m_anthy.get_input_mode () == SCIM_ANTHY_MODE_LATIN ||
-              m_anthy.get_input_mode () == SCIM_ANTHY_MODE_HALF_KATAKANA)) ||
-            ten_key_type == "Half")
-        {
-            wide = utf8_mbstowcs (raw);
-        } else {
-            util_convert_to_wide (wide, raw);
-        }
-
-        result = wide;
-
-        m_repeat_char_key  = KeyEvent ();
-        m_repeat_thumb_key = KeyEvent ();
-        m_prev_char_key    = KeyEvent ();
-        m_prev_thumb_key   = KeyEvent ();
-
-        return handle_voiced_consonant (result, pending);
-    }
-
     if (is_repeating ()) {
         on_key_repeat (key, result, raw);
 
@@ -581,36 +408,32 @@ NicolaConvertor::append (const KeyEvent & key,
         on_no_key_pressed (key);
     }
 
-    return handle_voiced_consonant (result, pending);
+    return false;
 }
 
 bool
-NicolaConvertor::append (const String & str,
-                         WideString   & result,
-                         WideString   & pending)
+NicolaConvertor::append (const String   & str,
+                         WideString     & result,
+                         WideString     & pending)
 {
-    result = utf8_mbstowcs (str);
-    m_pending = WideString ();
-
     return false;
 }
 
 void
 NicolaConvertor::clear (void)
 {
-    m_pending = WideString ();
 }
 
 bool
 NicolaConvertor::is_pending (void)
 {
-    return !m_pending.empty ();
+    return false;
 }
 
 WideString
 NicolaConvertor::get_pending (void)
 {
-    return m_pending;
+    return WideString ();
 }
 
 WideString
@@ -620,18 +443,27 @@ NicolaConvertor::flush_pending (void)
 }
 
 void
-NicolaConvertor::reset_pending (const WideString & result, const String & raw)
+NicolaConvertor::set_case_sensitive (bool sens)
 {
-    VoicedConsonantRule *table = scim_anthy_voiced_consonant_table;
+    m_case_sensitive = sens;
+}
 
-    m_pending = WideString ();
+bool
+NicolaConvertor::get_case_sensitive (void)
+{
+    return m_case_sensitive;
+}
 
-    for (unsigned int i = 0; table[i].string; i++) {
-        if (result == utf8_mbstowcs (table[i].string)) {
-            m_pending = result;
-            return;
-        }
-    }
+void
+NicolaConvertor::set_ten_key_type (TenKeyType type)
+{
+    m_ten_key_type = type;
+}
+
+TenKeyType
+NicolaConvertor::get_ten_key_type (void)
+{
+    return m_ten_key_type;
 }
 /*
 vi:ts=4:nowrap:ai:expandtab

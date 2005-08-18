@@ -1,0 +1,49 @@
+#! /bin/sh /usr/share/dpatch/dpatch-run
+## 10_scim-plugin-module-install-dir.dpatch by Ikuya Awashiro <ikuya@oooug.jp>
+##
+## All lines beginning with `## DP:' are a description of the patch.
+## DP: No description.
+
+@DPATCH@
+diff -urNad scim-anthy-0.4.0/src/Makefile.am /tmp/dpep.CaybOi/scim-anthy-0.4.0/src/Makefile.am
+--- scim-anthy-0.4.0/src/Makefile.am	2005-05-15 12:31:38.000000000 +0900
++++ /tmp/dpep.CaybOi/scim-anthy-0.4.0/src/Makefile.am	2005-05-15 21:31:48.294417648 +0900
+@@ -19,7 +19,7 @@
+ 	scim_anthy_style_file.h \
+ 	scim_anthy_prefs.h
+ 
+-moduledir = @SCIM_MODULEDIR@/IMEngine
++moduledir = @SCIM_MODULEDIR@/`pkg-config --variable=scim_binary_version scim`/IMEngine
+ module_LTLIBRARIES = anthy.la
+ 
+ anthy_la_SOURCES = \
+@@ -46,7 +46,7 @@
+ SETUP_MODULE = anthy-imengine-setup.la
+ endif
+ 
+-setupmoduledir           = @SCIM_MODULEDIR@/SetupUI
++setupmoduledir           = @SCIM_MODULEDIR@/`pkg-config --variable=scim_binary_version scim`/SetupUI
+ setupmodule_LTLIBRARIES  = $(SETUP_MODULE)
+ 
+ anthy_imengine_setup_la_SOURCES = scim_anthy_imengine_setup.cpp scim_anthy_style_file.cpp
+diff -urNad scim-anthy-0.4.0/src/Makefile.in /tmp/dpep.CaybOi/scim-anthy-0.4.0/src/Makefile.in
+--- scim-anthy-0.4.0/src/Makefile.in	2005-05-15 12:31:57.000000000 +0900
++++ /tmp/dpep.CaybOi/scim-anthy-0.4.0/src/Makefile.in	2005-05-15 21:32:41.952260416 +0900
+@@ -278,7 +278,7 @@
+ 	scim_anthy_style_file.h \
+ 	scim_anthy_prefs.h
+ 
+-moduledir = @SCIM_MODULEDIR@/IMEngine
++moduledir = @SCIM_MODULEDIR@/`pkg-config --variable=scim_binary_version scim`/IMEngine
+ module_LTLIBRARIES = anthy.la
+ anthy_la_SOURCES = \
+ 	scim_anthy_action.cpp \
+@@ -300,7 +300,7 @@
+ 	@ANTHY_LIBS@
+ 
+ @SCIM_BUILD_SETUP_TRUE@SETUP_MODULE = anthy-imengine-setup.la
+-setupmoduledir = @SCIM_MODULEDIR@/SetupUI
++setupmoduledir = @SCIM_MODULEDIR@/`pkg-config --variable=scim_binary_version scim`/SetupUI
+ setupmodule_LTLIBRARIES = $(SETUP_MODULE)
+ anthy_imengine_setup_la_SOURCES = scim_anthy_imengine_setup.cpp scim_anthy_style_file.cpp
+ anthy_imengine_setup_la_CFLAGS = @SCIM_GTKUTILS_CFLAGS@ @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@

@@ -43,14 +43,12 @@ namespace scim_anthy {
 #define INDEX_KEY "scim-anthy::Index"
 static const char * const __romaji_fund_table = "RomajiTable/FundamentalTable";
 
-static const int ROMAJI_THEME_INDEX_USER_DEFINED = 0;
-static const int ROMAJI_THEME_INDEX_DEFAULT      = 1;
-
 // Internal data declaration.
 static GtkWidget   * __widget_romaji_theme_menu     = NULL;
 static GtkWidget   * __widget_romaji_theme_menu2    = NULL;
 
 static String __config_romaji_theme_file = SCIM_ANTHY_CONFIG_ROMAJI_THEME_FILE_DEFAULT;
+
 
 static GtkWidget *create_romaji_window            (GtkWindow            *parent);
 
@@ -60,25 +58,23 @@ static void     setup_romaji_window_value         (ScimAnthyTableEditor *editor)
 
 static bool     load_romaji_theme                 (void);
 
-static void     on_romaji_pseudo_ascii_mode_toggled(GtkToggleButton *togglebutton,
-                                                    gpointer         user_data);
-static void     on_romaji_theme_menu_changed       (GtkOptionMenu        *omenu,
-                                                    gpointer              user_data);
-static void     on_romaji_customize_button_clicked (GtkWidget            *button,
-                                                    gpointer              data);
-static void     on_table_editor_add_entry          (ScimAnthyTableEditor *editor,
-                                                    gpointer              data);
-static void     on_table_editor_added_entry        (ScimAnthyTableEditor *editor,
-                                                    gpointer              data);
-static void     on_table_editor_remove_entry       (ScimAnthyTableEditor *editor,
-                                                    gpointer              data);
-static void     on_table_editor_removed_entry      (ScimAnthyTableEditor *editor,
-                                                    gpointer              data);
+static void     on_romaji_theme_menu_changed      (GtkOptionMenu        *omenu,
+                                                   gpointer              user_data);
+static void     on_romaji_customize_button_clicked(GtkWidget            *button,
+                                                   gpointer              data);
+static void     on_table_editor_add_entry         (ScimAnthyTableEditor *editor,
+                                                   gpointer              data);
+static void     on_table_editor_added_entry       (ScimAnthyTableEditor *editor,
+                                                   gpointer              data);
+static void     on_table_editor_remove_entry      (ScimAnthyTableEditor *editor,
+                                                   gpointer              data);
+static void     on_table_editor_removed_entry     (ScimAnthyTableEditor *editor,
+                                                   gpointer              data);
 
 GtkWidget *
 romaji_page_create_ui (void)
 {
-    GtkWidget *vbox, *widget, *hbox, *label;
+    GtkWidget *vbox, *widget;
 
     vbox = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox);
@@ -95,33 +91,13 @@ romaji_page_create_ui (void)
     widget = create_check_button (SCIM_ANTHY_CONFIG_ROMAJI_HALF_NUMBER);
     gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 4);
 
-    /* pseudo ascii mode */
-    widget = create_check_button (SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_MODE);
-    g_signal_connect ((gpointer) widget, "toggled",
-                      G_CALLBACK (on_romaji_pseudo_ascii_mode_toggled),
-                      NULL);
-    gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 4);
-
-    /* pseudo ascii: blank behavior */
-    hbox = gtk_hbox_new (FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 4);
-    gtk_widget_show (hbox);
-    label = gtk_label_new ("    ");
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 0);
-    gtk_widget_show (label);
-
-    widget = create_check_button (SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR);
-    gtk_box_pack_start (GTK_BOX (hbox), widget, FALSE, FALSE, 0);
-    // set initial state
-    on_romaji_pseudo_ascii_mode_toggled (GTK_TOGGLE_BUTTON (widget), NULL);
-
     /* romaji table */
-    hbox = gtk_hbox_new (FALSE, 0);
+    GtkWidget *hbox = gtk_hbox_new (FALSE, 0);
     gtk_container_set_border_width (GTK_CONTAINER (hbox), 4);
     gtk_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 0);
     gtk_widget_show(hbox);
 
-    label = gtk_label_new_with_mnemonic (_("Romaji _table:"));
+    GtkWidget *label = gtk_label_new_with_mnemonic (_("Romaji _table:"));
     gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 2);
     gtk_widget_show (label);
 
@@ -173,12 +149,6 @@ static GtkWidget *
 create_romaji_window (GtkWindow *parent)
 {
     GtkWidget *dialog = scim_anthy_table_editor_new ();
-    const char *titles[3];
-    titles[0] = _("Sequence");
-    titles[1] = _("Result");
-    titles[2] = NULL;
-    scim_anthy_table_editor_set_columns (SCIM_ANTHY_TABLE_EDITOR (dialog),
-                                         titles);
     gtk_window_set_transient_for (GTK_WINDOW (dialog),
                                   GTK_WINDOW (parent));
     gtk_window_set_title (GTK_WINDOW (dialog),
@@ -282,12 +252,10 @@ setup_romaji_theme_menu (GtkOptionMenu *omenu)
         (gpointer) (on_romaji_theme_menu_changed),
         NULL);
 
-    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                 ROMAJI_THEME_INDEX_DEFAULT);
+    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), 1);
 
     if (__config_romaji_theme_file == __user_style_file.get_file_name ()) {
-        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                     ROMAJI_THEME_INDEX_USER_DEFINED);
+        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), 0);
 
     } else {
         GList *node, *list = gtk_container_get_children (GTK_CONTAINER (menu));
@@ -338,6 +306,7 @@ setup_romaji_window_value (ScimAnthyTableEditor *editor)
         gtk_list_store_set (store, &iter,
                             0, it->c_str (),
                             1, result.c_str (),
+                            2, cont.c_str (),
                             -1);
     }
 }
@@ -380,7 +349,7 @@ load_romaji_theme (void)
                                                          INDEX_KEY));
 
     // set new romaji table
-    if (idx == ROMAJI_THEME_INDEX_USER_DEFINED) {
+    if (idx == 0) {
         // User defined table
         __config_romaji_theme_file = __user_style_file.get_file_name ();
         StyleLines lines;
@@ -391,7 +360,7 @@ load_romaji_theme (void)
 
         return true;
 
-    } else if (idx == ROMAJI_THEME_INDEX_DEFAULT) {
+    } else if (idx == 1) {
         // Default table
         __config_romaji_theme_file = "";
         setup_default_romaji_table ();
@@ -422,18 +391,6 @@ load_romaji_theme (void)
         // error
         return false;
     }
-}
-
-static void
-on_romaji_pseudo_ascii_mode_toggled (GtkToggleButton *togglebutton,
-                                     gpointer         user_data)
-{
-    gboolean active = gtk_toggle_button_get_active (togglebutton);
-    BoolConfigData *entry;
-
-    entry = find_bool_config_entry (SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR);
-    if (entry->widget)
-        gtk_widget_set_sensitive (GTK_WIDGET (entry->widget), active);
 }
 
 static void
@@ -481,8 +438,8 @@ static void
 on_table_editor_add_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     const gchar *sequence, *result;
-    sequence = scim_anthy_table_editor_get_nth_text (editor, 0);
-    result   = scim_anthy_table_editor_get_nth_text (editor, 1);
+    sequence = gtk_entry_get_text (GTK_ENTRY (editor->sequence_entry));
+    result   = gtk_entry_get_text (GTK_ENTRY (editor->result_entry));
 
     // real add
     __user_style_file.set_string (__romaji_fund_table, sequence, result);
@@ -493,8 +450,7 @@ on_table_editor_added_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User defined"
     gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_romaji_theme_menu2),
-        ROMAJI_THEME_INDEX_USER_DEFINED);
+        GTK_OPTION_MENU (__widget_romaji_theme_menu2), 0);
 
     __style_changed = true;
 }
@@ -503,7 +459,7 @@ static void
 on_table_editor_remove_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     const gchar *sequence;
-    sequence = scim_anthy_table_editor_get_nth_text (editor, 0);
+    sequence = gtk_entry_get_text (GTK_ENTRY (editor->sequence_entry));
 
     // real remove
     __user_style_file.delete_key (__romaji_fund_table, sequence);
@@ -516,8 +472,7 @@ on_table_editor_removed_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User deined"
     gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_romaji_theme_menu2),
-        ROMAJI_THEME_INDEX_USER_DEFINED);
+        GTK_OPTION_MENU (__widget_romaji_theme_menu2), 0);
 
     __style_changed = true;
 }
