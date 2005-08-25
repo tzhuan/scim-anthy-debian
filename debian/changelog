@@ -1,3 +1,10 @@
+scim-anthy (0.6.1-3) unstable; urgency=low
+
+  * debian/im-switch/scim-anthy: Quoted DEPENDS line.
+    (closes: #324956)
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Thu, 25 Aug 2005 13:51:03 +0000
+
 scim-anthy (0.6.1-2) unstable; urgency=low
 
   * closes: #323394 (ITP)

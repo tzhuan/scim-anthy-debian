@@ -2,4 +2,4 @@ XIM=SCIM
 XIM_PROGRAM=/usr/bin/scim
 XIM_ARGS="-d"
 GTK_IM_MODULE=scim
-DEPENDS=scim, anthy, scim-gtk2-immodule
+DEPENDS="scim,anthy,scim-gtk2-immodule"
