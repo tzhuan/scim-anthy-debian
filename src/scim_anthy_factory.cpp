@@ -134,7 +134,8 @@ AnthyFactory::AnthyFactory (const String &lang,
       m_conversion_style            (SCIM_ANTHY_CONFIG_CONVERSION_STYLE_DEFAULT),
       m_selected_segment_style      (SCIM_ANTHY_CONFIG_SELECTED_SEGMENT_STYLE_DEFAULT),
       m_custom_romaji_table         (NULL),
-      m_custom_kana_table           (NULL)
+      m_custom_kana_table           (NULL),
+      m_custom_nicola_table         (NULL)
 {
     SCIM_DEBUG_IMENGINE(1) << "Create Anthy Factory :\n";
     SCIM_DEBUG_IMENGINE(1) << "  Lang : " << lang << "\n";
@@ -161,6 +162,11 @@ AnthyFactory::~AnthyFactory ()
         delete m_custom_kana_table;
         m_custom_kana_table = NULL;
     }
+
+    if (m_custom_nicola_table) {
+        delete m_custom_nicola_table;
+        m_custom_nicola_table = NULL;
+    }
 }
 
 WideString
@@ -172,7 +178,9 @@ AnthyFactory::get_name () const
 WideString
 AnthyFactory::get_authors () const
 {
-    return WideString ();
+    return utf8_mbstowcs (
+        _("Copyright (C) 2004,2005 Takuro Ashie <ashie@homa.ne.jp>"
+          "Copyright (C) 2004,2005 Hiroyuki Ikezoe <poincare@ikezoe.net>\n"));
 }
 
 WideString
@@ -269,6 +277,7 @@ AnthyFactory::remove_config_listener (AnthyInstance *listener)
 }
 #endif
 
+// FIXME
 #define ANTHY_DEFINE_ACTION(func) \
 static bool                       \
 func (AnthyInstance *anthy)       \
@@ -281,6 +290,7 @@ ANTHY_DEFINE_ACTION (action_commit_follow_preference);
 ANTHY_DEFINE_ACTION (action_commit_reverse_preference);
 ANTHY_DEFINE_ACTION (action_convert);
 ANTHY_DEFINE_ACTION (action_revert);
+ANTHY_DEFINE_ACTION (action_cancel_all);
 ANTHY_DEFINE_ACTION (action_back);
 ANTHY_DEFINE_ACTION (action_delete);
 ANTHY_DEFINE_ACTION (action_insert_space);
@@ -317,6 +327,8 @@ ANTHY_DEFINE_ACTION (action_select_candidate_7);
 ANTHY_DEFINE_ACTION (action_select_candidate_8);
 ANTHY_DEFINE_ACTION (action_select_candidate_9);
 ANTHY_DEFINE_ACTION (action_select_candidate_10);
+ANTHY_DEFINE_ACTION (action_convert_char_type_forward);
+ANTHY_DEFINE_ACTION (action_convert_char_type_backward);
 ANTHY_DEFINE_ACTION (action_convert_to_hiragana);
 ANTHY_DEFINE_ACTION (action_convert_to_katakana);
 ANTHY_DEFINE_ACTION (action_convert_to_half);
@@ -340,71 +352,71 @@ AnthyFactory::reload_config (const ConfigPointer &config)
 
         m_input_mode
             = config->read (String (SCIM_ANTHY_CONFIG_INPUT_MODE),
-                            m_input_mode);
+                            String (SCIM_ANTHY_CONFIG_INPUT_MODE_DEFAULT));
 
         m_typing_method
             = config->read (String (SCIM_ANTHY_CONFIG_TYPING_METHOD),
-                            m_typing_method);
+                            String (SCIM_ANTHY_CONFIG_TYPING_METHOD_DEFAULT));
 
         m_conversion_mode
             = config->read (String (SCIM_ANTHY_CONFIG_CONVERSION_MODE),
-                            m_conversion_mode);
+                            String (SCIM_ANTHY_CONFIG_CONVERSION_MODE_DEFAULT));
 
         m_period_style
             = config->read (String (SCIM_ANTHY_CONFIG_PERIOD_STYLE),
-                            m_period_style);
+                            String (SCIM_ANTHY_CONFIG_PERIOD_STYLE_DEFAULT));
 
         m_space_type
             = config->read (String (SCIM_ANTHY_CONFIG_SPACE_TYPE),
-                            m_space_type);
+                            String (SCIM_ANTHY_CONFIG_SPACE_TYPE_DEFAULT));
 
         m_ten_key_type
             = config->read (String (SCIM_ANTHY_CONFIG_TEN_KEY_TYPE),
-                            m_ten_key_type);
+                            String (SCIM_ANTHY_CONFIG_TEN_KEY_TYPE_DEFAULT));
 
         m_behavior_on_period
             = config->read (String (SCIM_ANTHY_CONFIG_BEHAVIOR_ON_PERIOD),
-                            m_behavior_on_period);
+                            String (SCIM_ANTHY_CONFIG_BEHAVIOR_ON_PERIOD_DEFAULT));
 
         m_cand_win_page_size
             = config->read (String (SCIM_ANTHY_CONFIG_CAND_WIN_PAGE_SIZE),
-                            m_cand_win_page_size);
+                            SCIM_ANTHY_CONFIG_CAND_WIN_PAGE_SIZE_DEFAULT);
 
         m_show_candidates_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_CANDIDATES_LABEL),
-                            m_show_candidates_label);
+                            SCIM_ANTHY_CONFIG_SHOW_CANDIDATES_LABEL_DEFAULT);
 
         m_close_cand_win_on_select
             = config->read (String (SCIM_ANTHY_CONFIG_CLOSE_CAND_WIN_ON_SELECT),
-                            m_close_cand_win_on_select);
+                            SCIM_ANTHY_CONFIG_CLOSE_CAND_WIN_ON_SELECT_DEFAULT);
 
         m_n_triggers_to_show_cand_win
             = config->read (String (SCIM_ANTHY_CONFIG_N_TRIGGERS_TO_SHOW_CAND_WIN),
-                            m_n_triggers_to_show_cand_win);
+                            SCIM_ANTHY_CONFIG_N_TRIGGERS_TO_SHOW_CAND_WIN_DEFAULT);
 
         m_learn_on_manual_commit
             = config->read (String (SCIM_ANTHY_CONFIG_LEARN_ON_MANUAL_COMMIT),
-                            m_learn_on_manual_commit);
+                            SCIM_ANTHY_CONFIG_LEARN_ON_MANUAL_COMMIT_DEFAULT);
 
         m_learn_on_auto_commit
             = config->read (String (SCIM_ANTHY_CONFIG_LEARN_ON_AUTO_COMMIT),
-                            m_learn_on_auto_commit);
+                            SCIM_ANTHY_CONFIG_LEARN_ON_AUTO_COMMIT_DEFAULT);
 
         m_romaji_half_symbol
             = config->read (String (SCIM_ANTHY_CONFIG_ROMAJI_HALF_SYMBOL),
-                            m_romaji_half_symbol);
+                            SCIM_ANTHY_CONFIG_ROMAJI_HALF_SYMBOL_DEFAULT);
 
         m_romaji_half_number
             = config->read (String (SCIM_ANTHY_CONFIG_ROMAJI_HALF_NUMBER),
-                            m_romaji_half_number);
+                            SCIM_ANTHY_CONFIG_ROMAJI_HALF_NUMBER_DEFAULT);
 
         m_romaji_allow_split
             = config->read (String (SCIM_ANTHY_CONFIG_ROMAJI_ALLOW_SPLIT),
-                            m_romaji_allow_split);
+                            SCIM_ANTHY_CONFIG_ROMAJI_ALLOW_SPLIT_DEFAULT);
 
         m_nicola_time
             = config->read (String (SCIM_ANTHY_CONFIG_NICOLA_TIME),
-                            m_nicola_time);
+                            SCIM_ANTHY_CONFIG_NICOLA_TIME_DEFAULT);
 
         str = config->read (String (SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY),
                             String (SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY_DEFAULT));
@@ -416,39 +428,39 @@ AnthyFactory::reload_config (const ConfigPointer &config)
 
         m_dict_admin_command
             = config->read (String (SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND),
-                            m_dict_admin_command);
+                            String (SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND_DEFAULT));
 
         m_add_word_command
             = config->read (String (SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND),
-                            m_add_word_command);
+                            String (SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND_DEFAULT));
 
         m_show_input_mode_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_INPUT_MODE_LABEL),
-                            m_show_input_mode_label);
+                            SCIM_ANTHY_CONFIG_SHOW_INPUT_MODE_LABEL_DEFAULT);
 
         m_show_conv_mode_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_CONVERSION_MODE_LABEL),
-                            m_show_conv_mode_label);
+                            SCIM_ANTHY_CONFIG_SHOW_CONVERSION_MODE_LABEL_DEFAULT);
 
         m_show_typing_method_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_TYPING_METHOD_LABEL),
-                            m_show_typing_method_label);
+                            SCIM_ANTHY_CONFIG_SHOW_TYPING_METHOD_LABEL_DEFAULT);
 
         m_show_period_style_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_PERIOD_STYLE_LABEL),
-                            m_show_period_style_label);
+                            SCIM_ANTHY_CONFIG_SHOW_PERIOD_STYLE_LABEL_DEFAULT);
 
         m_show_dict_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_DICT_LABEL),
-                            m_show_dict_label);
+                            SCIM_ANTHY_CONFIG_SHOW_DICT_LABEL_DEFAULT);
 
         m_show_dict_admin_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_DICT_ADMIN_LABEL),
-                            m_show_dict_admin_label);
+                            SCIM_ANTHY_CONFIG_SHOW_DICT_ADMIN_LABEL_DEFAULT);
 
         m_show_add_word_label
             = config->read (String (SCIM_ANTHY_CONFIG_SHOW_ADD_WORD_LABEL),
-                            m_show_add_word_label);
+                            SCIM_ANTHY_CONFIG_SHOW_ADD_WORD_LABEL_DEFAULT);
 
     	// color settings
         int red, green, blue;
@@ -456,7 +468,7 @@ AnthyFactory::reload_config (const ConfigPointer &config)
         // preedit string color
         m_preedit_style
             = config->read (String (SCIM_ANTHY_CONFIG_PREEDIT_STYLE),
-                            m_preedit_style);
+                            String (SCIM_ANTHY_CONFIG_PREEDIT_STYLE_DEFAULT));
         str = config->read (String (SCIM_ANTHY_CONFIG_PREEDIT_FG_COLOR),
                             String (SCIM_ANTHY_CONFIG_PREEDIT_FG_COLOR_DEFAULT));
         sscanf (str.c_str (), "#%02X%02X%02X", &red, &green, &blue);
@@ -470,7 +482,7 @@ AnthyFactory::reload_config (const ConfigPointer &config)
         // conversion string color
         m_conversion_style
             = config->read (String (SCIM_ANTHY_CONFIG_CONVERSION_STYLE),
-                            m_conversion_style);
+                            String (SCIM_ANTHY_CONFIG_CONVERSION_STYLE_DEFAULT));
         str = config->read (String (SCIM_ANTHY_CONFIG_CONVERSION_FG_COLOR),
                             String (SCIM_ANTHY_CONFIG_CONVERSION_FG_COLOR_DEFAULT));
         sscanf (str.c_str (), "#%02X%02X%02X", &red, &green, &blue);
@@ -484,7 +496,7 @@ AnthyFactory::reload_config (const ConfigPointer &config)
         // selected segment color
         m_selected_segment_style
             = config->read (String (SCIM_ANTHY_CONFIG_SELECTED_SEGMENT_STYLE),
-                            m_selected_segment_style);
+                            String (SCIM_ANTHY_CONFIG_SELECTED_SEGMENT_STYLE_DEFAULT));
         str = config->read (String (SCIM_ANTHY_CONFIG_SELECTED_SEGMENT_FG_COLOR),
                             String (SCIM_ANTHY_CONFIG_SELECTED_SEGMENT_FG_COLOR_DEFAULT));
         sscanf (str.c_str (), "#%02X%02X%02X", &red, &green, &blue);
@@ -545,6 +557,8 @@ AnthyFactory::reload_config (const ConfigPointer &config)
                    action_commit_selected_segment_reverse_preference);
 
     // direct convert keys
+    APPEND_ACTION (CONV_CHAR_TYPE_FORWARD,  action_convert_char_type_forward);
+    APPEND_ACTION (CONV_CHAR_TYPE_BACKWARD, action_convert_char_type_backward);
     APPEND_ACTION (CONV_TO_HIRAGANA,        action_convert_to_hiragana);
     APPEND_ACTION (CONV_TO_KATAKANA,        action_convert_to_katakana);
     APPEND_ACTION (CONV_TO_HALF,            action_convert_to_half);
@@ -564,6 +578,7 @@ AnthyFactory::reload_config (const ConfigPointer &config)
     APPEND_ACTION (COMMIT,                  action_commit_follow_preference);
     APPEND_ACTION (COMMIT_REVERSE_LEARN,    action_commit_reverse_preference);
     APPEND_ACTION (CANCEL,                  action_revert);
+    APPEND_ACTION (CANCEL_ALL,              action_cancel_all);
     APPEND_ACTION (INSERT_SPACE,            action_insert_space);
     APPEND_ACTION (INSERT_ALT_SPACE,        action_insert_alternative_space);
     APPEND_ACTION (INSERT_HALF_SPACE,       action_insert_half_space);
@@ -592,7 +607,7 @@ AnthyFactory::reload_config (const ConfigPointer &config)
         delete m_custom_romaji_table;
         m_custom_romaji_table = NULL;
     }
-    if (!file.empty () && style.load (file.c_str ())) {
+    if (!file.empty() && style.load (file.c_str ())) {
         m_custom_romaji_table = style.get_key2kana_table (section_romaji);
     }
 
@@ -606,6 +621,18 @@ AnthyFactory::reload_config (const ConfigPointer &config)
     }
     if (!file.empty () && style.load (file.c_str ())) {
         m_custom_kana_table = style.get_key2kana_table (section_kana);
+    }
+
+    // load custom NICOLA table
+    const char *section_nicola = "NICOLATable/FundamentalTable";
+    file = config->read (String (SCIM_ANTHY_CONFIG_NICOLA_LAYOUT_FILE),
+                         String (SCIM_ANTHY_CONFIG_NICOLA_LAYOUT_FILE_DEFAULT));
+    if (m_custom_nicola_table) {
+        delete m_custom_nicola_table;
+        m_custom_nicola_table = NULL;
+    }
+    if (!file.empty () && style.load (file.c_str ())) {
+        m_custom_nicola_table = style.get_key2kana_table (section_nicola);
     }
 
 

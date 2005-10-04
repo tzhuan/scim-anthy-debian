@@ -33,13 +33,12 @@ static ConvRule *get_period_rule              (TypingMethod method,
 static ConvRule *get_comma_rule               (TypingMethod method,
                                                CommaStyle   period);
 
-Preedit::Preedit (AnthyInstance &anthy, Key2KanaTableSet & tables)
+Preedit::Preedit (AnthyInstance &anthy)
     : m_anthy              (anthy),
-      m_key2kana_tables    (tables),
-      m_reading            (anthy, tables),
+      //m_key2kana_tables    (tables),
+      m_reading            (anthy),
       m_conversion         (m_anthy, m_reading),
-      m_input_mode         (SCIM_ANTHY_MODE_HIRAGANA),
-      m_behavior_on_period (SCIM_ANTHY_NONE_ON_PERIOD)
+      m_input_mode         (SCIM_ANTHY_MODE_HIRAGANA)
 {
 }
 
@@ -106,16 +105,6 @@ Preedit::get_attribute_list (void)
                                 m_anthy.get_factory()->m_preedit_style,
                                 m_anthy.get_factory()->m_preedit_fg_color,
                                 m_anthy.get_factory()->m_preedit_bg_color);
-#if 0
-        attrs.push_back (
-            Attribute (0, get_length (),
-                       SCIM_ATTR_FOREGROUND, 
-                       m_anthy.get_factory()->m_preedit_fg_color));
-        attrs.push_back (
-            Attribute (0, get_length (),
-                       SCIM_ATTR_BACKGROUND,
-                       m_anthy.get_factory()->m_preedit_bg_color));
-#endif
         return attrs;
     }
 }
@@ -171,11 +160,11 @@ Preedit::process_key_event (const KeyEvent & key)
         String str;
         m_reading.get_raw (str, len - 1, 1);
         if (is_comma_or_period (str)) {
-            if (m_behavior_on_period == SCIM_ANTHY_CONVERT_ON_PERIOD &&
+            if (m_anthy.get_factory()->m_behavior_on_period == "Convert" &&
                 get_length () > 1)
             {
                 convert ();
-            } else if (m_behavior_on_period == SCIM_ANTHY_COMMIT_ON_PERIOD) {
+            } else if (m_anthy.get_factory()->m_behavior_on_period == "Commit") {
                 return true;
             }
         }
@@ -194,9 +183,10 @@ Preedit::erase (bool backward)
     revert ();
 
     // erase
-    TypingMethod method = m_key2kana_tables.get_typing_method ();
+    TypingMethod method = get_typing_method ();
     bool allow_split
-        = (method == SCIM_ANTHY_TYPING_METHOD_ROMAJI) && m_romaji_allow_split;
+        = method == SCIM_ANTHY_TYPING_METHOD_ROMAJI &&
+          m_anthy.get_factory()->m_romaji_allow_split;
     if (backward && m_reading.get_caret_pos () == 0)
         return;
     if (!backward && m_reading.get_caret_pos () >= m_reading.get_length ())
@@ -332,9 +322,10 @@ Preedit::move_caret (int step)
     if (is_converting ())
         return;
 
-    TypingMethod method = m_key2kana_tables.get_typing_method ();
+    TypingMethod method = get_typing_method ();
     bool allow_split
-        = (method == SCIM_ANTHY_TYPING_METHOD_ROMAJI) && m_romaji_allow_split;
+        = method == SCIM_ANTHY_TYPING_METHOD_ROMAJI &&
+          m_anthy.get_factory()->m_romaji_allow_split;
 
     m_reading.move_caret (step, allow_split);
 }
@@ -367,9 +358,9 @@ Preedit::get_input_mode (void)
 }
 
 void
-Preedit::set_typing_method (TypingMethod method, Key2KanaTable *fund_table)
+Preedit::set_typing_method (TypingMethod method)
 {
-    m_reading.set_typing_method (method, fund_table);
+    m_reading.set_typing_method (method);
 }
 
 TypingMethod
@@ -379,47 +370,59 @@ Preedit::get_typing_method (void)
 }
 
 void
-Preedit::set_ten_key_type (TenKeyType type)
+Preedit::set_period_style (PeriodStyle style)
 {
-    m_reading.set_ten_key_type (type);
+    m_reading.set_period_style (style);
 }
 
-TenKeyType
-Preedit::get_ten_key_type (void)
+PeriodStyle
+Preedit::get_period_style (void)
 {
-    return m_reading.get_ten_key_type ();
-}
-
-void
-Preedit::set_behavior_on_period (BehaviorOnPeriod behavior)
-{
-    m_behavior_on_period = behavior;
-}
-
-BehaviorOnPeriod
-Preedit::get_behavior_on_period (void)
-{
-    return m_behavior_on_period;
+    return m_reading.get_period_style ();
 }
 
 void
-Preedit::set_allow_split_romaji (bool allow)
+Preedit::set_comma_style (CommaStyle style)
 {
-    m_romaji_allow_split = allow;
+    m_reading.set_comma_style (style);
+}
+
+CommaStyle
+Preedit::get_comma_style (void)
+{
+    return m_reading.get_comma_style ();
+}
+
+void
+Preedit::set_symbol_width (bool half)
+{
+    m_reading.set_symbol_width (half);
 }
 
 bool
-Preedit::get_allow_split_romaji (void)
+Preedit::get_symbol_width (void)
 {
-    return m_romaji_allow_split;
+    return m_reading.get_symbol_width ();
+}
+
+void
+Preedit::set_number_width (bool half)
+{
+    m_reading.set_number_width (half);
+}
+
+bool
+Preedit::get_number_width (void)
+{
+    return m_reading.get_number_width ();
 }
 
 bool
 Preedit::is_comma_or_period (const String & str)
 {
-    TypingMethod typing = m_key2kana_tables.get_typing_method ();
-    PeriodStyle  period = m_key2kana_tables.get_period_style ();
-    CommaStyle   comma  = m_key2kana_tables.get_comma_style ();
+    TypingMethod typing = get_typing_method ();
+    PeriodStyle  period = get_period_style ();
+    CommaStyle   comma  = get_comma_style ();
 
     ConvRule *period_rule = get_period_rule (typing, period);
     ConvRule *comma_rule  = get_comma_rule  (typing, comma);

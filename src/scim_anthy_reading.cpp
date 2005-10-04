@@ -18,6 +18,8 @@
  */
 
 #include "scim_anthy_reading.h"
+#include "scim_anthy_factory.h"
+#include "scim_anthy_imengine.h"
 #include "scim_anthy_utils.h"
 
 using namespace scim_anthy;
@@ -92,15 +94,17 @@ ReadingSegment::split (ReadingSegments &segments)
 
 
 
-Reading::Reading (AnthyInstance &anthy, Key2KanaTableSet &tables)
+Reading::Reading (AnthyInstance &anthy)
     : m_anthy           (anthy),
-      m_key2kana_tables (tables),
-      m_key2kana_normal (m_key2kana_tables),
-      m_nicola          (anthy),
+      //m_key2kana_tables (tables),
+      m_key2kana_normal (anthy, m_key2kana_tables),
+      m_kana            (anthy),
+      m_nicola          (anthy, m_nicola_tables),
       m_key2kana        (&m_key2kana_normal),
       m_segment_pos     (0),
       m_caret_offset    (0)
 {
+    m_nicola_tables.set_typing_method (SCIM_ANTHY_TYPING_METHOD_NICOLA);
 }
 
 Reading::~Reading ()
@@ -193,8 +197,9 @@ Reading::finish (void)
 void
 Reading::clear (void)
 {
-    m_key2kana->clear ();
+    m_key2kana_normal.clear ();
     m_kana.clear ();
+    m_nicola.clear ();
     m_segments.clear ();
     m_segment_pos  = 0;
     m_caret_offset = 0;
@@ -404,7 +409,7 @@ Reading::erase (unsigned int start, int len, bool allow_split)
             }
         }
 
-        // Now all letters in the range is removed.
+        // Now all letters in the range are removed.
         // Exit the loop.
         if (len <= 0)
             break;
@@ -554,26 +559,20 @@ Reading::move_caret (int step, bool allow_split)
 }
 
 void
-Reading::set_ten_key_type (TenKeyType type)
+Reading::set_typing_method (TypingMethod method)
 {
-    m_key2kana_normal.set_ten_key_type (type);
-    m_kana.set_ten_key_type (type);
-    m_nicola.set_ten_key_type (type);
-}
+    Key2KanaTable *fundamental_table = NULL;
 
-TenKeyType
-Reading::get_ten_key_type (void)
-{
-    return m_key2kana->get_ten_key_type ();
-}
-
-void
-Reading::set_typing_method (TypingMethod method,
-                            Key2KanaTable *fundamental_table)
-{
     if (method == SCIM_ANTHY_TYPING_METHOD_NICOLA) {
+        fundamental_table = m_anthy.get_factory()->m_custom_nicola_table;
         m_key2kana = &m_nicola;
+        m_nicola_tables.set_typing_method (method, fundamental_table);
+    } else if (method == SCIM_ANTHY_TYPING_METHOD_KANA) {
+        fundamental_table = m_anthy.get_factory()->m_custom_kana_table;
+        m_key2kana = &m_key2kana_normal;
+        m_key2kana_tables.set_typing_method (method, fundamental_table);
     } else {
+        fundamental_table = m_anthy.get_factory()->m_custom_romaji_table;
         m_key2kana = &m_key2kana_normal;
         m_key2kana_tables.set_typing_method (method, fundamental_table);
     }
@@ -591,4 +590,52 @@ Reading::get_typing_method (void)
         return SCIM_ANTHY_TYPING_METHOD_NICOLA;
     else
         return m_key2kana_tables.get_typing_method ();
+}
+
+void
+Reading::set_period_style (PeriodStyle style)
+{
+    m_key2kana_tables.set_period_style (style);
+}
+
+PeriodStyle
+Reading::get_period_style (void)
+{
+    return m_key2kana_tables.get_period_style ();
+}
+
+void
+Reading::set_comma_style (CommaStyle style)
+{
+    m_key2kana_tables.set_comma_style (style);
+}
+
+CommaStyle
+Reading::get_comma_style (void)
+{
+    return m_key2kana_tables.get_comma_style ();
+}
+
+void
+Reading::set_symbol_width (bool half)
+{
+    m_key2kana_tables.set_symbol_width (half);
+}
+
+bool
+Reading::get_symbol_width (void)
+{
+    return m_key2kana_tables.symbol_is_half ();
+}
+
+void
+Reading::set_number_width (bool half)
+{
+    m_key2kana_tables.set_number_width (half);
+}
+
+bool
+Reading::get_number_width (void)
+{
+    return m_key2kana_tables.number_is_half ();
 }

@@ -2,6 +2,7 @@ Source: scim-anthy
 Section: utils
 Priority: optional
 Maintainer: Ikuya Awashiro <ikuya@oooug.jp>
+Uploaders: Akira TAGOH <tagoh@debian.org>
 Build-Depends: debhelper (>= 4.0.0), dpatch (>= 1.11), libanthy-dev, scim (>= 1.3), scim-dev (>= 1.3), gettext, autotools-dev, pkg-config
 Standards-Version: 3.6.2
 
