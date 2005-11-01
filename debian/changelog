@@ -1,3 +1,12 @@
+scim-anthy (0.7.1-1) unstable; urgency=low
+
+  * New upstream release
+  * debian/patches/01_fix_scim-setup_crash_bug: removed.
+    New release contains this fix.
+  * fixed build issue. (closes: #336579) 
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Tue,  1 Nov 2005 11:35:55 +0900
+
 scim-anthy (0.7.0-1) unstable; urgency=low
 
   * New upstream release
