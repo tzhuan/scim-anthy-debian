@@ -35,7 +35,7 @@ class AnthyInstance;
 namespace scim_anthy {
 
 typedef enum {
-    SCIM_ANTHY_CANDIDATE_NORMAL        = 0,
+    SCIM_ANTHY_CANDIDATE_DEFAULT       = 0,
     SCIM_ANTHY_CANDIDATE_LATIN         = -1,
     SCIM_ANTHY_CANDIDATE_WIDE_LATIN    = -2,
     SCIM_ANTHY_CANDIDATE_HIRAGANA      = -3,
@@ -75,15 +75,22 @@ public:
     virtual ~Conversion ();
 
     // starting and finishing
-    void          start                  (CandidateType type
-                                          = SCIM_ANTHY_CANDIDATE_NORMAL,
-                                          bool single_segment = false);
+    void          convert                (WideString    source,
+                                          CandidateType ctype,
+                                          bool          single_segment);
+    void          convert                (CandidateType type
+                                          = SCIM_ANTHY_CANDIDATE_DEFAULT,
+                                          bool          single_segment = false);
+    void          convert                (const WideString &source,
+                                          bool          single_segment = false);
+    void          predict                (void);
     void          clear                  (void);
-    void          commit                 (int  segment_id = -1,
-                                          bool lean       = true);
+    void          commit                 (int           segment_id = -1,
+                                          bool          learn      = true);
 
     // getting status
     bool          is_converting          (void);
+    bool          is_predicting          (void);
 
     WideString    get                    (void);
     unsigned int  get_length             (void);
@@ -91,43 +98,45 @@ public:
 
     // segments of the converted sentence
     int           get_nr_segments        (void);
-    WideString    get_segment_string     (int segment_id = -1,
-                                          int candidate_id
+    WideString    get_segment_string     (int           segment_id = -1,
+                                          int           candidate_id
                                           = SCIM_ANTHY_LAST_SPECIAL_CANDIDATE);
     int           get_selected_segment   (void);
-    void          select_segment         (int segment_id);
-    int           get_segment_size       (int segment_id = -1);
-    void          resize_segment         (int relative_size,
-                                          int segment_id = -1);
-    unsigned int  get_segment_position   (int segment_id = -1);
+    void          select_segment         (int           segment_id);
+    int           get_segment_size       (int           segment_id = -1);
+    void          resize_segment         (int           relative_size,
+                                          int           segment_id = -1);
+    unsigned int  get_segment_position   (int           segment_id = -1);
 
-    // candidates for a segment
+    // candidates for a segment or prediction
     void          get_candidates         (CommonLookupTable &table,
-                                          int segment_id = -1);
-    int           get_selected_candidate (int segment_id = -1);
-    void          select_candidate       (int candidate_id,
-                                          int segment_id = -1);
+                                          int           segment_id = -1);
+    int           get_selected_candidate (int           segment_id = -1);
+    void          select_candidate       (int           candidate_id,
+                                          int           segment_id = -1);
 
 private:
-    void          get_reading_substr     (WideString &string,
-                                          int segment_id,
-                                          int candidate_id,
-                                          int seg_start,
-                                          int seg_len);
+    void          get_reading_substr     (WideString   &string,
+                                          int           segment_id,
+                                          int           candidate_id,
+                                          int           seg_start,
+                                          int           seg_len);
+    WideString    get_prediction_string  (int           candidate_id);
     void          join_all_segments      (void);
 
 private:
-    AnthyInstance     &m_anthy;
+    AnthyInstance      &m_anthy;
 
     // convertors
-    IConvert           m_iconv;
-    Reading           &m_reading;
-    anthy_context_t    m_anthy_context;
+    IConvert            m_iconv;
+    Reading            &m_reading;
+    anthy_context_t     m_anthy_context;
 
     // status variables
-    ConversionSegments m_segments;
-    int                m_start_id;    // number of commited segments
-    int                m_cur_segment; // relative position from m_start_id
+    ConversionSegments  m_segments;
+    int                 m_start_id;    // number of commited segments
+    int                 m_cur_segment; // relative position from m_start_id
+    bool                m_predicting;
 };
 
 }

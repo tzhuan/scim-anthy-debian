@@ -1,3 +1,18 @@
+Overview of Changes from scim-anthy-0.7.1 to scim-anthy-0.8.0
+=============================================================
+* Now scim-anthy requires scim-1.2.0 or later.
+* Add prediction feature.
+* Add reconversion feature. It can reconvert already commited string.
+  Currently this feature will be enabled only on Gtk+2.
+* Default thumb shift layout has been improved.
+* Add timer for thumb shift layout.
+* Some key bindings are modified. Please select "Default" key bindings theme
+  in the setup window once to upgrade safely.
+* Add Wnn like style file.
+* Add TRON layout. Thanks Okano Shinchi.
+* Apply ten key setting exactly on all input modes. 
+* Add help text.
+
 Overview of Changes from scim-anthy-0.7.0 to scim-anthy-0.7.1
 =============================================================
 * Fix a bug that sicm-setup crashes when close romaji editor.
