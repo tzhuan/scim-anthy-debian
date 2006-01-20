@@ -1,3 +1,67 @@
+2006-01-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-0.9.0.
+
+2006-01-21 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Fix double commiting on wide latin mode.
+	Thanks UTUMI-san and Dairiki-san.
+
+2006-01-13 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Fix typo (ANthy -> Anthy).
+
+2005-12-27 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_prefs.{cpp,h}: Minor fix.
+
+2005-12-27 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_key2kana_table.h, src/scim_anthy_style_file.h:
+	Remove needless #include.
+
+2005-12-26 Takuro Ashie <ashie@homa.ne.jp>
+
+	* data/wnn.sty: Fix typo (shrink segment).
+
+2005-12-20 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_style_file.cpp: Remove needless code.
+
+2005-12-16 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Avoid double deleting both former and
+	later mathced text when start reconversion.
+
+2005-12-15 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_default_tables.cpp: NULL terminate for voiced
+	contonant table.
+
+2005-12-14 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Half space character was never outputed
+	by space key when the typing method is NICOLA mode.
+
+2005-12-08 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_factory.cpp, po/ja.po: Fix typo.
+
+2005-12-07 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Through space key event on
+	action_insert_space() family to activate application's specific
+	features.
+
+2005-12-06 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_nicola.cpp: Timer didn't work correctly when both
+	a normal key and a thumb shift key was pressed.
+
+2005-11-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* data/atok.sty: Add predict keys.
+
 2005-11-29 Takuro Ashie <ashie@homa.ne.jp>
 
 	* Version-0.8.0.

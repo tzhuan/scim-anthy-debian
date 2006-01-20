@@ -1,8 +1,16 @@
+scim-anthy (0.9.0-1) unstable; urgency=low
+
+  * New upstream release
+  * debian/patches/02_atok_sty_predict_key.dpatch:
+    Removed. Already included by upstream.
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Fri, 20 Jan 2006 04:20:17 +0000
+
 scim-anthy (0.8.0-1) unstable; urgency=low
 
   * New upstream release
   * debian/patches/10_scim-plugin-module-install-dir.dpatch:
-    updated.
+    Updated.
   * debian/patches/02_atok_sty_predict_key.dpatch:
     Add predict keys to data/atok.sty.
 
