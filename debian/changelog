@@ -1,3 +1,16 @@
+scim-anthy (1.0.0-2) unstable; urgency=low
+
+  * debian/im-switch/scim-anthy: scim-bridge support. 
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Mon, 10 Apr 2006 22:02:19 +0900
+
+scim-anthy (1.0.0-1) unstable; urgency=low
+
+  * New upstream release
+  * debian/im-switch/scim-anthy: auto-detect for libqscim.so.   
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Thu, 30 Mar 2006 23:31:23 +0900
+
 scim-anthy (0.9.0-1) unstable; urgency=low
 
   * New upstream release

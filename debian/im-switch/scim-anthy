@@ -1,5 +1,24 @@
+scim_bridge="/usr/lib/gtk-2.0/2.4.0/immodules/im-scim-bridge.so"
+im_scim="/usr/lib/gtk-2.0/2.4.0/immodules/im-scim.so"
+libqscim="/usr/lib/qt3/plugins/inputmethods/libqscim.so"
+
+if [ -e "$scim_bridge" ]; then
+        gtkim="scim-bridge"
+elif [ -e "$im_scim" ]; then
+	gtkim="scim"
+else
+        gtkim="xim"
+fi
+
+if [ -e "$libqscim" ]; then
+	qtim="scim"
+else
+	qtim="xim"
+fi
+
 XIM=SCIM
 XIM_PROGRAM=/usr/bin/scim
 XIM_ARGS="-d"
-GTK_IM_MODULE=scim
-DEPENDS="scim,anthy,scim-gtk2-immodule"
+GTK_IM_MODULE="$gtkim"
+QT_IM_MODULE="$qtim"
+DEPENDS="scim,anthy"

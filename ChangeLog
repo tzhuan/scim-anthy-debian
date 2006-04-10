@@ -1,3 +1,66 @@
+2006-03-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-1.0.0.
+	
+2006-03-29 Takuro Ashie <ashie@homa.ne.jp>
+
+        * src/scim_anthy_imengine.cpp: Don't activate direct select key when
+	the lookup window isn't shown. Thanks TAGOH-san.
+
+2006-02-28 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.cpp: Strange bihavior of resizing segment
+	after partial commit has been fixed.
+
+2006-02-14 Takuro Ashie <ashie@homa.ne.jp>
+
+        * src/scim_anthy_setup.cpp: Modify order of symbol style.
+
+2006-02-14 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Install symbol style properties.
+	* src/scim_anthy_setup.cpp: Show check box for symbol style label.
+
+2006-02-13 Takuro Ashie <ashie@homa.ne.jp>
+
+	* data/atok.sty, data/canna.sty, data/msime.sty, data/vje-delta.sty,
+	  data/wnn.sty: "/", "[", "]" entries in romaji table aren't needed
+	anymore.
+
+2006-02-13 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_factory.{cpp,h}, src/scim_anthy_imengine.cpp,
+	  src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_setup.cpp:
+	Add a preference to show or hide symbol style label on toolbar.
+	But label itself is not added yet.
+
+2006-02-13 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_setup.cpp: Split symbol related preferences from
+	"Common" page. Change order of candidates in some combos.
+
+2006-02-13 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_factory.cpp: Fix credit.
+	* po/ja.po: Update.
+
+2006-02-08 Takuro Ashie <ashie@homa.ne.jp>
+
+	* po/ja.po: Update.
+
+2006-02-08 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_setup.cpp: Add version information.
+
+2006-02-08 Akira TAGOH <at@gclab.org>
+
+	* src/scim_anthy_default_tables.{cpp,h},
+	  src/scim_anthy_factory.{cpp,h}, src/scim_anthy_imengine.{cpp,h},
+	  src/scim_anthy_key2kana_table.{cpp,h},
+	  src/scim_anthy_preedit.{cpp,h}, src/scim_anthy_prefs.{cpp,h},
+	  src/scim_anthy_reading.{cpp,h}, src/scim_anthy_setup.cpp:
+	Add symbol style preference.
+
 2006-01-29 Takuro Ashie <ashie@homa.ne.jp>
 
 	* configure.ac: Version-0.9.0.
