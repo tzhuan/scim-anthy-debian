@@ -1,3 +1,11 @@
+scim-anthy (1.0.0-2.0.1) unstable; urgency=low
+
+  * NMU
+  * im-switch configuration files are moved to scim (and scim-bridge)
+    packages.
+
+ -- Osamu Aoki <osamu@debian.org>  Sat, 17 Jun 2006 06:32:37 +0900
+
 scim-anthy (1.0.0-2) unstable; urgency=low
 
   * debian/im-switch/scim-anthy: scim-bridge support. 
