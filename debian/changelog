@@ -1,3 +1,10 @@
+scim-anthy (1.0.0-3) unstable; urgency=low
+
+  * Acknowledge the NMU fix (Closes: #368173)
+  * Standards-Version bumped to 3.7.2 (no changes requied)
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Sun, 18 Jun 2006 21:58:20 +0900
+
 scim-anthy (1.0.0-2.0.1) unstable; urgency=low
 
   * NMU
