@@ -1,3 +1,35 @@
+scim-anthy (1.2.4-1) unstable; urgency=low
+
+  * New upstream release
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Sun, 03 Jun 2007 01:39:53 +0900
+
+scim-anthy (1.2.3-1) unstable; urgency=low
+
+  * New upstream release
+  * debian/patches/10_scim-plugin-module-install-dir: removed.
+    (Closes: #422950)
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Sat, 12 May 2007 22:28:13 +0900
+
+scim-anthy (1.2.2-1) unstable; urgency=low
+
+  * New upstream release
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Tue, 14 Nov 2006 22:37:40 +0900
+
+scim-anthy (1.2.1-1) unstable; urgency=low
+
+  * New upstream release
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Sat, 30 Sep 2006 15:55:00 +0900
+
+scim-anthy (1.2.0-1) unstable; urgency=low
+
+  * New upstream release
+
+ -- Ikuya Awashiro <ikuya@oooug.jp>  Sun, 30 Jul 2006 00:19:14 +0900
+
 scim-anthy (1.0.0-3) unstable; urgency=low
 
   * Acknowledge the NMU fix (Closes: #368173)

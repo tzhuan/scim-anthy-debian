@@ -1,3 +1,223 @@
+2007-05-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-1.2.4.
+
+2007-05-21 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_color_button.{cpp,h}: Renamed to
+	scim_anthy_color_button.{cpp,h}.
+	* src/scim_anthy_color_button.{cpp.h]: Added.
+	* src/Makefile.am, scim_anthy_setup.cpp: Renamed to
+	scim_anthy_color_button* and ScimAnthyColorButton*.
+
+2007-05-14 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_key2kana.cpp: Clear m_last_key on clear().
+
+2007-05-14 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_key2kana.cpp: Fix a bug that voiced consonants are
+	gone after inputing "Ro" has been fixed. Thanks MORIYAMA Masayuki.
+
+2007-04-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-1.2.3.
+
+2007-04-16 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/Makefile.am: Remove binary version from the install path of the
+	helper module.
+	* src/scim_anthy_factory.{cpp,h}, src/scim_anthy_key2kana.{cpp,h},
+	  src/scim_anthy_prefs.h, src/scim_anthy_default_table.cpp:
+	Add spcial treatment for "RO" key of JIS kana layout. It requires
+	scim-1.4.6 or later (it is not released yet).
+
+2007-03-28 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.{cpp,h}: Show aux string again if the lookup
+	table is activated on focus in event.
+	Thanks TAGOH-san and somebody who contributes the patch.
+
+2007-01-06  Takuro Ashie  <ashie@homa.ne.jp>
+
+	* src/scim_anthy_utils.h: Include missing header files.
+	Thanks Gregor Waltz.
+
+2006-11-14 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac; Version-1.2.2.
+
+2006-10-30 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.cpp: Fix a bug that a wrong partial string
+	is converted on direct kana conversion after commiting a piece of
+	segments.
+
+2006-09-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-1.2.1.
+
+2006-09-25 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_setup.cpp: Enable dictionary encoding prefs.
+	* src/scim_anthy_prefs.h: Revert default dictionary encoding to EUC-JP.
+
+2006-09-25 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_reading.cpp, src/scim_anthy_key2kana.cpp:
+	Apply TAGOH-san's solution for the previous problem. Thanks.
+
+2006-09-25 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_reading.cpp: Give a first aid to the problem that
+	codes of pseudo ASCII mode breaks pending state of normal kana input
+	mode. Thanks Ryo Dairiki for your report.
+	Fix indent.
+	* src/scim_anthy_key2kana.cpp: Fix indent.
+
+2006-09-11 Takuro Ashie <ashie@homa.ne.jp>
+
+	* README, src/scim_anthy_factory.cpp: Change Dairiki-san's mail address.
+	* po/ja.po: Update.
+
+2006-08-06 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Add AC_SUBST(LIBTOOL_EXPORT_OPTIONS).
+	Thanks Kouhei Sutou.
+
+2006-07-31 Takuro Ashie <ashie@homa.ne.jp>
+
+	* NEWS: Add a missing entry (The description about the tsuki layout).
+
+2006-07-29 Takuro Ashie <ashie@homa.ne.jp>
+
+	* configure.ac: Version-1.2.0.
+
+2006-07-25 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_factory.cpp: Raise priority of "pseudo ascii mode
+	cancel" key.
+	* src/scim_anthy_imengine.cpp: Ignore key event without relation
+	at AnthyInstance::action_cancel_pseudo_ascii_mode().
+	* src/scim_anthy_prefs.h: Add "Escape" into
+	SCIM_ANTHY_CONFIG_ROMAJI_PSEUDO_ASCII_BLANK_BEHAVIOR_DEFAULT key.
+
+2006-07-25 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Insert a half space on pressing space
+	key during pseudo ascii mode.
+
+2006-07-24 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_setup.cpp: Hide dictionary encoding option.
+
+2006-07-24 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.{cpp,h}, src/scim_anthy_factory.{cpp,h},
+	  src/scim_anthy_imengine.cpp, src/scim_anthy_preedit.{cpp,h},
+	  src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_reading.cpp,
+	  src/scim_anthy_setup.cpp, src/scim_anthy_setup_romaji.cpp:
+	DIC_ENCODING -> DICT_ENCODING. And fix compile time warnings.
+
+2006-07-21 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_setup.cpp:
+	EUCJP-MS -> EUC-JP-MS and set default encoding as EUC-JP-MS.
+	* po/ja.po: Update.
+
+2006-07-20 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.{cpp,h}, src/scim_anthy_factory.{cpp,h},
+	  src/scim_anthy_imengine.cpp, src/scim_anthy_preedit.{cpp,h},
+	  src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_setup.cpp:
+	  Add "Encoding of dictionary" preference to improve
+	  interoperatability with Microsoft Windows.
+	* src/scim_anthy_key2kana_base.h: Fix compile time warning.
+	* po/ja.po: Update.
+
+2006-07-18 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_prefs.cpp: Fix some messages.
+	* po/ja.po: Update.
+
+2006-07-13 Akira TAGOH <at@gclab.org>
+
+	* src/scim_anthy_action.{cpp,h}, src/scim_anthy_factory.{cpp,h},
+	  src/scim_anthy_imengine.{cpp,h}, src/scim_anthy_kana.{cpp,h},
+	  src/scim_anthy_key2kana.{cpp,h}, src/scim_anthy_key2kana_base.h,
+	  src/scim_anthy_nicola.{cpp,h}, src/scim_anthy_preedit.{cpp,h},
+	  src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_reading.{cpp,h},
+	  src/scim_anthy_setup.cpp, src/scim_anthy_setup_romaji.cpp:
+	  Enable to enter space during pseudo ASCII mode.
+
+2006-07-11 Takuro Ashie <ashie@homa.ne.jp>
+
+	* data/Makefile.am, data/tsuki-2-203-101.sty,
+	data/tsuki-2-203-106.sty: Add "tsuki" layout. Thanks Tatsuki Sugiura.
+
+2006-07-11 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Enable reconversion feature on non-GTK+
+	application. But it's a ad-hoc solution.
+	Thank you for your patch > Takashi Nakamoto
+
+2006-07-10 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.cpp: Fix a bug that scim-anthy never
+	switch to conversion mode when the auto prediction feature is enabled.
+
+2006-07-04 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_factory.{cpp,h}, src/scim_anthy_imengine.cpp,
+	  src/scim_anthy_prefs.{cpp,h}, src/scim_anthy_prefs.h,
+	  src/scim_anthy_setup.cpp: Add a preference to choose behavior on
+	focus out.
+
+2006-06-26 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_setup.cpp: Fix indent.
+
+2006-06-26 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_preedit.h: Fix some comments.
+
+2006-06-18 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_conversion.{cpp,h}, src/scim_anthy_imengine.cpp,
+	  src/scim_anthy_preedit.{cpp,h}: Add an arguemnt to Preedit::clear()
+	and Conversion::clear() to specify segment_id to enable partial clear.
+	It is needed for commiting without learn. Thanks Jun Oizumi for your
+	report.
+
+2006-06-17 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: Fix a typo in a comment.
+
+2006-06-02 Ikuya Awashiro <ikuya@oooug.jp>
+
+	* data/msime.sty: Add predict keys.
+	* data/wnn.sty: ditto.
+	* data/canna.sty: ditto.
+
+2006-06-01 Takuro Ashie <ashie@homa.ne.jp>
+
+	* data/atok.sty, data/msime.sty: Fix some wrong entries in Romaji
+	table. Thanks Jun Oizumi.
+
+2006-05-31 Takuro Ashie <ashie@homa.ne.jp>
+
+	* src/scim_anthy_imengine.cpp: The bug that direct select keys didn't
+	work while predicting has been fixed. Thank you for reporting >
+	TAGOH-san, UTUMI-san, Bando-san.
+
+2006-04-10 Akira TAGOH <at@gclab.org>
+
+	* src/scim_anthy_factory.{cpp,h}, src/scim_anthy_imengine.cpp,
+	  src/scim_anthy_key2kana.{cpp,h}, src/scim_anthy_key2kana_base.h,
+	  src/scim_anthy_preedit.{cpp,h}, src/scim_anthy_prefs.{cpp,h},
+	  src/scim_anthy_reading.{cpp,h}, src/scim_anthy_setup_romaji.cpp:
+	  Add pseudo ASCII input mode.
+
 2006-03-29 Takuro Ashie <ashie@homa.ne.jp>
 
 	* configure.ac: Version-1.0.0.
