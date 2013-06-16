@@ -1,0 +1,7 @@
+# Compulsory line, this is a version 3 file
+version=3
+
+opts="downloadurlmangle=s/sourceforge/iij.dl.sourceforge/;s/downloads\///;s/projects\///;s/gz\//gz/,\
+uversionmangle=s/-beta/~beta/;s/-rc/~rc/;s/-preview/~preview/" \
+ http://sourceforge.jp/projects/scim-imengine/releases/ \
+ /projects/scim-imengine/downloads/.*/scim-anthy-(1\.2.*)\.tar.gz/ debian uupdate
