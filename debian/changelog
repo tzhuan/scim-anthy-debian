@@ -1,10 +1,10 @@
-scim-anthy (1.2.7-6~bpo70+1) wheezy-backports; urgency=low
+scim-anthy (1.2.7-7) unstable; urgency=medium
 
-  * factor out multi-arch packaging unsuitable for wheezy from
-    libscim-dev package (.la-file removal) and relax build-time
-    dependency accordingly back to 1.4.6
+  * control:
+    - update VCS URIs to point to github
+    - update Debian Standard to 4.1.4
 
- -- Rolf Leggewie <foss@rolf.leggewie.biz>  Sun, 16 Jun 2013 16:14:33 +0900
+ -- Rolf Leggewie <foss@rolf.leggewie.biz>  Tue, 17 Apr 2018 00:05:39 +0800
 
 scim-anthy (1.2.7-6) unstable; urgency=low
 

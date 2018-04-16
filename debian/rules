@@ -24,6 +24,6 @@ override_dh_makeshlibs:
 override_dh_auto_install:
 	dh_auto_install
 	# these are not used.
-	rm debian/scim-anthy/usr/lib/scim-1.0/*/*/*.la
+	rm debian/scim-anthy/usr/lib/$(DEB_HOST_MULTIARCH)/scim-1.0/*/*/*.la
 
 # vim:textwidth=0:
