@@ -9,6 +9,8 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * Standards-Version: 4.7.3 (routine-update)
   * Remove Priority field to comply with Debian Policy 4.7.3 (routine-
     update)
+  * Replace transitional package pkg-config by pkgconf in Build-Depends
+    (routine-update)
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 

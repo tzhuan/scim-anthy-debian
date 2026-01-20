@@ -10,7 +10,7 @@ Build-Depends:
  libanthy-dev,
  scim,
  libscim-dev,
- pkg-config,
+ pkgconf,
  libltdl-dev,
 Vcs-Browser: https://salsa.debian.org/debian/scim-anthy
 Vcs-Git: https://salsa.debian.org/debian/scim-anthy.git
