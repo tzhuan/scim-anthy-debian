@@ -7,7 +7,7 @@ Build-Depends: debhelper (>= 7.0.50~), libanthy-dev,
  scim (>= 1.4.6), libscim-dev (>= 1.4.14-2), autotools-dev, pkg-config,
  dh-autoreconf, libltdl-dev
 Standards-Version: 4.1.4
-Homepage: http://sourceforge.jp/projects/scim-imengine/
+Homepage: https://github.com/tzhuan/scim-anthy
 Vcs-Browser: https://github.com/leggewie-DM/scim-anthy
 Vcs-Git: https://github.com/leggewie-DM/scim-anthy.git
 
