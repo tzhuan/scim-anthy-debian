@@ -1,24 +1,9 @@
-Version-0.8.0 (Planning to release at Nov 29th, 2005)
+Version-0.10.0 (Planning to release at Mar 29th, 2006)
 
-  * Inline word register.
-  * Style file
-    - Wnn like style file.
-    - Add "Save as..." feature.
-    - Enable/Disable special internal tables such as symbol/number table.
-    - (Support "table set" feature.)
-  * Handle key pad correctly.
-  * SKIM plugin.
-  * Add help.
-  * (Commit automatically when input upper letter on romaji typing.)
+  * Inline character searching.
 
-Version-0.9.0 (Planning to release at Jan 29th, 2006)
+Version-1.0.0 (Planning to release at May 29th, 2006)
 
-  * Search a character by Bushu (inline).
-  * Search a character by code (inline).
-  * Search a symbol (inline).
-  * (Implement formal Kana typing method.)
-
-Version-1.0.0 (Planning to release at Mar 29th, 2006)
-
-  * Refactoring.
+  * Refactoring
   * Squash all major bugs!
+  * (Implement formal Kana typing method)
