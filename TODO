@@ -1,9 +1,5 @@
-Version-0.10.0 (Planning to release at Mar 29th, 2006)
-
-  * Inline character searching.
-
-Version-1.0.0 (Planning to release at May 29th, 2006)
+Version-1.2.0
 
   * Refactoring
-  * Squash all major bugs!
+  * Inline character searching.
   * (Implement formal Kana typing method)
