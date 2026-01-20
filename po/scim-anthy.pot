@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: ashie@homa.ne.jp\n"
-"POT-Creation-Date: 2005-09-28 11:22+0900\n"
+"POT-Creation-Date: 2005-10-14 22:47+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -116,8 +116,8 @@ msgstr ""
 
 #: src/scim_anthy_factory.cpp:182
 msgid ""
-"Copyright (C) 2004,2005 Takuro Ashie <ashie@homa.ne.jp>Copyright (C) "
-"2004,2005 Hiroyuki Ikezoe <poincare@ikezoe.net>\n"
+"Copyright (C) 2004,2005 Takuro Ashie <ashie@homa.ne.jp>\n"
+"Copyright (C) 2004,2005 Hiroyuki Ikezoe <poincare@ikezoe.net>"
 msgstr ""
 
 #: src/scim_anthy_setup.cpp:118
@@ -1027,7 +1027,7 @@ msgid "Convert character type to forward"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:888
-msgid "Select keys to convert characgter type to forward"
+msgid "Select keys to convert character type to forward"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:889
@@ -1039,7 +1039,7 @@ msgid "Convert character type to backward"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:898
-msgid "Select keys to convert characgter type to backward"
+msgid "Select keys to convert character type to backward"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:899
