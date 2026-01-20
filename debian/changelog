@@ -12,6 +12,7 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * Replace transitional package pkg-config by pkgconf in Build-Depends
     (routine-update)
   * Remove trailing whitespace in debian/changelog (routine-update)
+  * Remove trailing whitespace in debian/rules (routine-update)
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 
