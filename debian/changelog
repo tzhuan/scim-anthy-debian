@@ -20,6 +20,7 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * Lintin-overrides for national-encoding
   * Be robust against removal of mkinstaldirs to build twice in a row
     Closes: #1049834
+  * d/rules: hardening
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 
