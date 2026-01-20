@@ -1,4 +1,4 @@
-scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
+scim-anthy (1.2.7-7.1) unstable; urgency=medium
 
   * Non-maintainer upload.
   * Fix Homepage
@@ -22,7 +22,7 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
     Closes: #1049834
   * d/rules: hardening
 
- -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
+ -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 18:10:42 +0100
 
 scim-anthy (1.2.7-7) unstable; urgency=medium
 
