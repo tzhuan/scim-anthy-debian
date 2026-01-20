@@ -1,20 +1,3 @@
-## Copyright (C) 2004 Hiroyuki Ikezoe
-## Copyright (C) 2004-2005 Takuro Ashie
-##
-## This program is free software; you can redistribute it and/or modify
-## it under the terms of the GNU General Public License as published by
-## the Free Software Foundation; either version 2, or (at your option)
-## any later version.
-##
-## This program is distributed in the hope that it will be useful,
-## but WITHOUT ANY WARRANTY; without even the implied warranty of
-## MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-## GNU General Public License for more details.
-##
-## You should have received a copy of the GNU General Public License
-## along with this program; if not, write to the Free Software
-## Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
-
 AM_CPPFLAGS = \
 	-DSCIM_ANTHY_LOCALEDIR=\"$(datadir)/locale\" \
 	-DSCIM_ICONDIR=\"@SCIM_ICONDIR@\" \
@@ -46,13 +29,8 @@ noinst_HEADERS = \
 	scim_anthy_setup_kana.h \
 	scim_anthy_table_editor.h \
 	scim_anthy_utils.h \
-	scim_anthy_color_button.h \
-	scim_anthy_helper.h
+	scim_color_button.h
 
-
-#
-# IMEngine Module
-#
 moduledir = @SCIM_MODULEDIR@/IMEngine
 module_LTLIBRARIES = anthy.la
 
@@ -71,7 +49,7 @@ anthy_la_SOURCES = \
 	scim_anthy_style_file.cpp \
 	scim_anthy_utils.cpp
 
-anthy_la_CFLAGS   = @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@ @ANTHY_CFLAGS@
+anthy_la_CFLAGS = @SCIM_CFLAGS@  @SCIM_DEBUG_FLAGS@ @ANTHY_CFLAGS@
 anthy_la_CXXFLAGS = @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@ @ANTHY_CFLAGS@
 
 anthy_la_LDFLAGS = \
@@ -82,10 +60,6 @@ anthy_la_LDFLAGS = \
 	@SCIM_LIBS@ \
 	@ANTHY_LIBS@
 
-
-#
-# Setup Module
-#
 if SCIM_BUILD_SETUP
 SETUP_MODULE = anthy-imengine-setup.la
 endif
@@ -102,43 +76,16 @@ anthy_imengine_setup_la_SOURCES = \
 	scim_anthy_prefs.cpp \
 	scim_anthy_utils.cpp \
 	scim_anthy_table_editor.cpp \
-	scim_anthy_color_button.cpp
+	scim_color_button.cpp
 
-anthy_imengine_setup_la_CFLAGS  = @SCIM_GTKUTILS_CFLAGS@ \
-				  @SCIM_CFLAGS@ \
-				  @SCIM_DEBUG_FLAGS@
-anthy_imengine_setup_la_CXXFLAGS= @SCIM_GTKUTILS_CFLAGS@ \
-				  @SCIM_CFLAGS@ \
-				  @SCIM_DEBUG_FLAGS@
+anthy_imengine_setup_la_CFLAGS  = @SCIM_GTKUTILS_CFLAGS@ @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@
+
+anthy_imengine_setup_la_CXXFLAGS= @SCIM_GTKUTILS_CFLAGS@ @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@
+
 anthy_imengine_setup_la_LDFLAGS = -avoid-version \
-                                  -rpath $(setupmoduledir) \
-                                  -module \
-                                  @LIBTOOL_EXPORT_OPTIONS@ \
-                                  @SCIM_GTKUTILS_LIBS@ \
-                                  @INTLLIBS@ \
-                                  @SCIM_LIBS@
-
-
-#
-# Helper Program
-#
-if SCIM_BUILD_HELPER
-HELPER_MODULE = anthy-imengine-helper.la
-endif
-helpermoduledir          = @SCIM_MODULEDIR@/Helper
-helpermodule_LTLIBRARIES = $(HELPER_MODULE)
-
-anthy_imengine_helper_la_SOURCES  = scim_anthy_helper.cpp
-anthy_imengine_helper_la_CFLAGS   = @GTK2_CFLAGS@ \
-				    @SCIM_CFLAGS@ \
-				    @SCIM_DEBUG_FLAGS@
-anthy_imengine_helper_la_CXXFLAGS = @GTK2_CFLAGS@ \
-				    @SCIM_CFLAGS@ \
-				    @SCIM_DEBUG_FLAGS@
-anthy_imengine_helper_la_LDFLAGS  = -avoid-version \
-                                    -rpath $(setupmoduledir) \
-                                    -module \
-				    @LIBTOOL_EXPORT_OPTIONS@ \
-				    @GTK2_LIBS@ \
-				    @INTLLIBS@ \
-				    @SCIM_LIBS@
+                                   -rpath $(setupmoduledir) \
+                                   -module \
+                                   @LIBTOOL_EXPORT_OPTIONS@ \
+                                   @SCIM_GTKUTILS_LIBS@ \
+                                   @INTLLIBS@ \
+                                   @SCIM_LIBS@

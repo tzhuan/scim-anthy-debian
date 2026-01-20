@@ -27,7 +27,6 @@
   #include <config.h>
 #endif
 
-#include <string.h>
 #include <gtk/gtk.h>
 #include <gdk/gdkkeysyms.h>
 
@@ -44,7 +43,7 @@
 #include "scim_anthy_setup_romaji.h"
 #include "scim_anthy_setup_kana.h"
 #include "scim_anthy_utils.h"
-#include "scim_anthy_color_button.h"
+#include "scim_color_button.h"
 
 using namespace scim;
 using namespace scim_anthy;
@@ -192,11 +191,8 @@ static struct KeyboardConfigPage __key_conf_pages[] =
 };
 static unsigned int __key_conf_pages_num = sizeof (__key_conf_pages) / sizeof (KeyboardConfigPage);
 
-const int KEY_CATEGORY_INDEX_SEARCH_BY_KEY = __key_conf_pages_num;
-const int KEY_CATEGORY_INDEX_ALL           = __key_conf_pages_num + 1;
-
-const int KEY_THEME_INDEX_USER_DEFINED = 0;
-const int KEY_THEME_INDEX_DEFAULT      = 1;
+const int INDEX_SEARCH_BY_KEY = __key_conf_pages_num;
+const int INDEX_ALL           = __key_conf_pages_num + 1;
 
 static ComboConfigCandidate input_modes[] =
 {
@@ -234,28 +230,19 @@ static ComboConfigCandidate period_styles[] =
     {NULL, NULL},
 };
 
-static ComboConfigCandidate symbol_styles[] =
-{
-    {"\xE3\x80\x8C\xE3\x80\x8D\xE3\x83\xBB", "Japanese"},
-    {"\xE3\x80\x8C\xE3\x80\x8D\xEF\xBC\x8F", "CornerBracket_WideSlash"},
-    {"\xEF\xBC\xBB\xEF\xBC\xBD\xE3\x83\xBB", "WideBracket_MiddleDot"},
-    {"\xEF\xBC\xBB\xEF\xBC\xBD\xEF\xBC\x8F", "WideBracket_WideSlash"},
-    {NULL, NULL},
-};
-
 static ComboConfigCandidate space_types[] =
 {
-    {N_("Follow input mode"), "FollowMode"},
     {N_("Wide"),              "Wide"},
     {N_("Half"),              "Half"},
+    {N_("Follow input mode"), "FollowMode"},
     {NULL, NULL},
 };
 
 static ComboConfigCandidate ten_key_types[] =
 {
-    {N_("Follow input mode"), "FollowMode"},
     {N_("Wide"),              "Wide"},
     {N_("Half"),              "Half"},
+    {N_("Follow input mode"), "FollowMode"},
     {NULL, NULL},
 };
 
@@ -267,20 +254,6 @@ static ComboConfigCandidate behavior_on_period[] =
     {NULL, NULL},
 };
 
-static ComboConfigCandidate behavior_on_focus_out[] =
-{
-    {N_("Commit"), "Commit"},
-    {N_("Clear"),  "Clear"},
-    {NULL, NULL},
-};
-
-static ComboConfigCandidate dict_encoding[] =
-{
-    {N_("UTF-8"),     "UTF-8"},
-    {N_("EUC-JP"),    "EUC-JP"},
-    {N_("EUC-JP-MS"), "EUC-JP-MS"},
-    {NULL, NULL},
-};
 
 static ComboConfigCandidate preedit_style[] =
 {
@@ -304,8 +277,10 @@ static void     on_default_toggle_button_toggled  (GtkToggleButton  *togglebutto
                                                    gpointer          user_data);
 static void     on_default_spin_button_changed    (GtkSpinButton    *spinbutton,
                                                    gpointer          user_data);
+#if 0
 static void     on_default_key_selection_clicked  (GtkButton        *button,
                                                    gpointer          user_data);
+#endif
 static void     on_default_combo_changed          (GtkEditable      *editable,
                                                    gpointer          user_data);
 static void     on_default_option_menu_changed    (GtkOptionMenu    *omenu,
@@ -332,9 +307,54 @@ static void     on_choose_keys_button_clicked     (GtkWidget        *button,
                                                    gpointer          data);
 static void     on_dict_launch_button_clicked     (GtkButton        *button,
                                                    gpointer          user_data);
-static void     on_color_button_changed           (ScimAnthyColorButton  *button,
-                                                   gpointer               user_data);
+static void     on_color_button_changed           (ScimColorButton  *button,
+                                                   gpointer          user_data);
 
+
+static BoolConfigData *
+find_bool_config_entry (const char *config_key)
+{
+    if (!config_key)
+        return NULL;
+
+    for (unsigned int i = 0; config_bool_common[i].key; i++) {
+        BoolConfigData *entry = &config_bool_common[i];
+        if (entry->key && !strcmp (entry->key, config_key))
+            return entry;
+    }
+
+    return NULL;
+}
+
+static IntConfigData *
+find_int_config_entry (const char *config_key)
+{
+    if (!config_key)
+        return NULL;
+
+    for (unsigned int i = 0; config_int_common[i].key; i++) {
+        IntConfigData *entry = &config_int_common[i];
+        if (entry->key && !strcmp (entry->key, config_key))
+            return entry;
+    }
+
+    return NULL;
+}
+
+StringConfigData *
+find_string_config_entry (const char *config_key)
+{
+    if (!config_key)
+        return NULL;
+
+    for (unsigned int i = 0; config_string_common[i].key; i++) {
+        StringConfigData *entry = &config_string_common[i];
+        if (entry->key && !strcmp (entry->key, config_key))
+            return entry;
+    }
+
+    return NULL;
+}
 
 static StringConfigData *
 find_key_config_entry (const char *config_key)
@@ -345,6 +365,21 @@ find_key_config_entry (const char *config_key)
             if (entry->key && !strcmp (entry->key, config_key))
                 return entry;
         }
+    }
+
+    return NULL;
+}
+
+static ColorConfigData *
+find_color_config_entry (const char *config_key)
+{
+    if (!config_key)
+        return NULL;
+
+    for (unsigned int i = 0; config_color_common[i].fg_key; i++) {
+        ColorConfigData *entry = &config_color_common[i];
+        if (entry->fg_key && !strcmp (entry->fg_key, config_key))
+            return entry;
     }
 
     return NULL;
@@ -373,12 +408,12 @@ create_check_button (const char *config_key)
     return GTK_WIDGET (entry->widget);
 }
 
-GtkWidget *
+void
 create_spin_button (const char *config_key, GtkTable *table, int idx)
 {
     IntConfigData *entry = find_int_config_entry (config_key);
     if (!entry)
-        return NULL;
+        return;
 
     GtkWidget *label = gtk_label_new_with_mnemonic (_(entry->label));
     gtk_misc_set_alignment (GTK_MISC (label), 0.0, 0.5);
@@ -422,44 +457,38 @@ create_spin_button (const char *config_key, GtkTable *table, int idx)
     if (entry->tooltip)
         gtk_tooltips_set_tip (__widget_tooltips, GTK_WIDGET (entry->widget),
                               _(entry->tooltip), NULL);
-
-    return GTK_WIDGET (entry->widget);
 }
 
 GtkWidget *
-create_entry (const char *config_key, GtkTable *table, int idx)
+create_entry (StringConfigData *data, GtkTable *table, int idx)
 {
-    StringConfigData *entry = find_string_config_entry (config_key);
-    if (!entry)
-        return NULL;
-
     GtkWidget *label = gtk_label_new (NULL);
-    gtk_label_set_text_with_mnemonic (GTK_LABEL (label), _(entry->label));
+    gtk_label_set_text_with_mnemonic (GTK_LABEL (label), _(data->label));
     gtk_widget_show (label);
     gtk_misc_set_alignment (GTK_MISC (label), 0.0, 0.5);
     gtk_misc_set_padding (GTK_MISC (label), 4, 0);
     gtk_table_attach (GTK_TABLE (table), label, 0, 1, idx, idx + 1,
                       (GtkAttachOptions) (GTK_FILL),
                       (GtkAttachOptions) (GTK_FILL), 4, 4);
-    (entry)->widget = gtk_entry_new ();
+    (data)->widget = gtk_entry_new ();
     gtk_label_set_mnemonic_widget (GTK_LABEL (label),
-                                   GTK_WIDGET (entry->widget));
-    g_signal_connect ((gpointer) (entry)->widget, "changed",
+                                   GTK_WIDGET (data->widget));
+    g_signal_connect ((gpointer) (data)->widget, "changed",
                       G_CALLBACK (on_default_editable_changed),
-                      entry);
-    gtk_widget_show (GTK_WIDGET (entry->widget));
-    gtk_table_attach (GTK_TABLE (table), GTK_WIDGET (entry->widget),
+                      data);
+    gtk_widget_show (GTK_WIDGET (data->widget));
+    gtk_table_attach (GTK_TABLE (table), GTK_WIDGET (data->widget),
                       1, 2, idx, idx + 1,
                       (GtkAttachOptions) (GTK_FILL|GTK_EXPAND),
                       (GtkAttachOptions) (GTK_FILL), 4, 4);
 
     if (!__widget_tooltips)
         __widget_tooltips = gtk_tooltips_new();
-    if (entry->tooltip)
-        gtk_tooltips_set_tip (__widget_tooltips, GTK_WIDGET (entry->widget),
-                              _(entry->tooltip), NULL);
+    if (data->tooltip)
+        gtk_tooltips_set_tip (__widget_tooltips, GTK_WIDGET (data->widget),
+                              _(data->tooltip), NULL);
 
-    return GTK_WIDGET (entry->widget);
+    return GTK_WIDGET (data->widget);
 }
 
 GtkWidget *
@@ -503,8 +532,7 @@ create_combo (const char *config_key, gpointer candidates_p,
     if (!__widget_tooltips)
         __widget_tooltips = gtk_tooltips_new();
     if (entry->tooltip)
-        gtk_tooltips_set_tip (__widget_tooltips,
-                              GTK_WIDGET (GTK_COMBO (entry->widget)->entry),
+        gtk_tooltips_set_tip (__widget_tooltips, GTK_WIDGET (entry->widget),
                               _(entry->tooltip), NULL);
 
     return GTK_WIDGET (entry->widget);
@@ -566,24 +594,6 @@ create_option_menu (const char *config_key, gpointer candidates_p,
 }
 
 GtkWidget *
-create_key_select_button (const char *config_key, GtkTable *table, int idx)
-{
-    StringConfigData *entry = find_string_config_entry (config_key);
-    if (!entry)
-        return NULL;
-
-    GtkWidget *button = gtk_button_new_with_label ("...");
-    gtk_widget_show (button);
-    gtk_table_attach (GTK_TABLE (table), button, 2, 3, idx, idx + 1,
-                      GTK_FILL, GTK_FILL, 4, 4);
-    g_signal_connect ((gpointer) button, "clicked",
-                      G_CALLBACK (on_default_key_selection_clicked),
-                      entry);
-
-    return button;
-}
-
-GtkWidget *
 create_color_button (const char *config_key)
 {
     ColorConfigData *entry = find_color_config_entry (config_key);
@@ -601,7 +611,7 @@ create_color_button (const char *config_key)
         gtk_widget_show (label);
     }
 
-    entry->widget = scim_anthy_color_button_new ();
+    entry->widget = scim_color_button_new ();
     gtk_widget_set_size_request (GTK_WIDGET (entry->widget), 32, 24);
     g_signal_connect (G_OBJECT (entry->widget), "color-changed",
                       G_CALLBACK (on_color_button_changed),
@@ -702,8 +712,7 @@ key_list_view_popup_key_selection (GtkTreeView *treeview)
                                     COLUMN_VALUE, data->value.c_str(),
                                     -1);
                 gtk_option_menu_set_history (
-                    GTK_OPTION_MENU (__widget_key_theme_menu),
-                    KEY_THEME_INDEX_USER_DEFINED);
+                    GTK_OPTION_MENU (__widget_key_theme_menu), 0);
                 data->changed = true;
                 __config_changed = true;
             }
@@ -721,7 +730,7 @@ create_common_page (void)
     vbox = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox);
 
-    table = gtk_table_new (7, 2, FALSE);
+    table = gtk_table_new (6, 2, FALSE);
     gtk_box_pack_start (GTK_BOX (vbox), table, FALSE, FALSE, 0);
     gtk_widget_show (table);
 
@@ -740,50 +749,25 @@ create_common_page (void)
                            (gpointer) &conversion_modes,
                            GTK_TABLE (table), 2);
 
-    /* behavior on focus out */
-    widget = create_combo (SCIM_ANTHY_CONFIG_BEHAVIOR_ON_FOCUS_OUT,
-                           (gpointer) &behavior_on_focus_out,
-                           GTK_TABLE (table), 3);
-
-    return vbox;
-}
-
-static GtkWidget *
-create_symbols_page (void)
-{
-    GtkWidget *vbox, *table, *widget;
-
-    vbox = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox);
-
-    table = gtk_table_new (7, 2, FALSE);
-    gtk_box_pack_start (GTK_BOX (vbox), table, FALSE, FALSE, 0);
-    gtk_widget_show (table);
-
     /* period style */
     widget = create_combo (SCIM_ANTHY_CONFIG_PERIOD_STYLE,
                            (gpointer) &period_styles,
                            GTK_TABLE (table), 3);
 
-    /* symbol style */
-    widget = create_combo (SCIM_ANTHY_CONFIG_SYMBOL_STYLE,
-                           (gpointer) &symbol_styles,
-                           GTK_TABLE (table), 4);
-
     /* space_style */
     widget = create_combo (SCIM_ANTHY_CONFIG_SPACE_TYPE,
                            (gpointer) &space_types,
-                           GTK_TABLE (table), 5);
+                           GTK_TABLE (table), 4);
 
     /* ten key_style */
     widget = create_combo (SCIM_ANTHY_CONFIG_TEN_KEY_TYPE,
                            (gpointer) &ten_key_types,
-                           GTK_TABLE (table), 6);
+                           GTK_TABLE (table), 5);
 
     /* behavior on period */
     widget = create_combo (SCIM_ANTHY_CONFIG_BEHAVIOR_ON_PERIOD,
                            (gpointer) &behavior_on_period,
-                           GTK_TABLE (table), 7);
+                           GTK_TABLE (table), 6);
 
     return vbox;
 }
@@ -873,24 +857,24 @@ create_keyboard_page (void)
     column = gtk_tree_view_column_new_with_attributes (_("Feature"), cell,
                                                        "text", COLUMN_LABEL,
                                                        NULL);
-    gtk_tree_view_column_set_sizing(column, GTK_TREE_VIEW_COLUMN_FIXED);
-    gtk_tree_view_column_set_fixed_width (column, 120);
-    gtk_tree_view_column_set_resizable(column, TRUE);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
+	gtk_tree_view_column_set_sizing(column, GTK_TREE_VIEW_COLUMN_FIXED);
+	gtk_tree_view_column_set_fixed_width (column, 120);
+	gtk_tree_view_column_set_resizable(column, TRUE);
+	gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
 
     cell = gtk_cell_renderer_text_new ();
     column = gtk_tree_view_column_new_with_attributes (_("Key bindings"), cell,
                                                        "text", COLUMN_VALUE,
                                                        NULL);
-    gtk_tree_view_column_set_fixed_width (column, 200);
-    gtk_tree_view_column_set_resizable(column, TRUE);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
+	gtk_tree_view_column_set_fixed_width (column, 200);
+	gtk_tree_view_column_set_resizable(column, TRUE);
+	gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
 
     cell = gtk_cell_renderer_text_new ();
     column = gtk_tree_view_column_new_with_attributes (_("Description"), cell,
                                                        "text", COLUMN_DESC,
                                                        NULL);
-    gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
+	gtk_tree_view_append_column(GTK_TREE_VIEW(treeview), column);
 
     GtkTreeSelection *selection;
     selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (treeview));
@@ -943,7 +927,7 @@ static GtkWidget *
 create_learning_page ()
 {
     GtkWidget *vbox, *vbox2, *hbox, *alignment, *table;
-    GtkWidget *widget, *label;
+    GtkWidget *widget, *label, *button;
 
     vbox = gtk_vbox_new (FALSE, 0);
     gtk_widget_show (vbox);
@@ -994,42 +978,19 @@ create_learning_page ()
     gtk_container_add (GTK_CONTAINER (alignment), table);
     gtk_widget_show (table);
 
-    StringConfigData *entries[3];
-    entries [0] = find_string_config_entry (
-        SCIM_ANTHY_CONFIG_COMMIT_REVERSE_LEARN_KEY);
-    entries [1] = find_string_config_entry (
-        SCIM_ANTHY_CONFIG_COMMIT_FIRST_SEGMENT_REVERSE_LEARN_KEY);
-    entries [2] = find_string_config_entry (
-        SCIM_ANTHY_CONFIG_COMMIT_SELECTED_SEGMENT_REVERSE_LEARN_KEY);
-
-    for (unsigned int i = 0;
-         i < sizeof (entries) / sizeof (StringConfigData*);
-         i++)
-    {
-        StringConfigData *entry = entries[i];
-        widget = create_entry (entry->key, GTK_TABLE (table), i);
+    for (unsigned int i = 0; config_keyboards_reverse_learning[i].key; i++) {
+        StringConfigData *entry = &config_keyboards_reverse_learning[i];
+        widget = create_entry (entry, GTK_TABLE (table), i);
         gtk_entry_set_editable (GTK_ENTRY (widget), FALSE);
-        create_key_select_button (entry->key, GTK_TABLE (table), i);
+        button = gtk_button_new_with_label ("...");
+        gtk_widget_show (button);
+        gtk_table_attach (GTK_TABLE (table), button, 2, 3, i, i + 1,
+                          GTK_FILL, GTK_FILL, 4, 4);
+        gtk_label_set_mnemonic_widget (GTK_LABEL (label), button);
+        g_signal_connect ((gpointer) button, "clicked",
+                          G_CALLBACK (on_default_key_selection_clicked),
+                          entry);
     }
-
-    return vbox;
-}
-
-static GtkWidget *
-create_prediction_page ()
-{
-    GtkWidget *vbox, *widget;
-
-    vbox = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox);
-
-    /* predict while inputting */
-    widget = create_check_button (SCIM_ANTHY_CONFIG_PREDICT_ON_INPUT);
-    gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 4);
-
-    /* use direct select keys */
-    widget = create_check_button (SCIM_ANTHY_CONFIG_USE_DIRECT_KEY_ON_PREDICT);
-    gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 4);
 
     return vbox;
 }
@@ -1040,22 +1001,16 @@ create_dict_page (void)
     GtkWidget *table, *button;
     StringConfigData *entry;
 
-    table = gtk_table_new (3, 3, FALSE);
+    table = gtk_table_new (2, 3, FALSE);
     gtk_widget_show (table);
 
-    // encoding of dictionary
-    create_combo (SCIM_ANTHY_CONFIG_DICT_ENCODING,
-                  (gpointer) &dict_encoding,
-                  GTK_TABLE (table), 0);
-
     // dict admin command
-    create_entry (SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND,
-                  GTK_TABLE (table), 1);
     entry = find_string_config_entry (SCIM_ANTHY_CONFIG_DICT_ADMIN_COMMAND);
+    create_entry (entry, GTK_TABLE (table), 0);
 
     button = gtk_button_new_with_mnemonic (_("_Launch"));
     gtk_table_attach (GTK_TABLE (table), GTK_WIDGET (button),
-                      2, 3, 1, 2,
+                      2, 3, 0, 1,
                       (GtkAttachOptions) 0,
                       (GtkAttachOptions) 0, 4, 4);
     g_signal_connect (G_OBJECT (button), "clicked",
@@ -1063,13 +1018,12 @@ create_dict_page (void)
     gtk_widget_show (button);
 
     // add word command
-    create_entry (SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND,
-                  GTK_TABLE (table), 2);
     entry = find_string_config_entry (SCIM_ANTHY_CONFIG_ADD_WORD_COMMAND);
+    create_entry (entry, GTK_TABLE (table), 1);
 
     button = gtk_button_new_with_mnemonic (_("_Launch"));
     gtk_table_attach (GTK_TABLE (table), GTK_WIDGET (button),
-                      2, 3, 2, 3,
+                      2, 3, 1, 2,
                       (GtkAttachOptions) 0,
                       (GtkAttachOptions) 0, 4, 4);
     g_signal_connect (G_OBJECT (button), "clicked",
@@ -1131,9 +1085,6 @@ create_toolbar_page (void)
     widget = create_check_button (SCIM_ANTHY_CONFIG_SHOW_PERIOD_STYLE_LABEL);
     gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 2);
 
-    widget = create_check_button (SCIM_ANTHY_CONFIG_SHOW_SYMBOL_STYLE_LABEL);
-    gtk_box_pack_start (GTK_BOX (vbox), widget, FALSE, FALSE, 2);
-
     /* dictionary menu */
     widget = create_check_button (SCIM_ANTHY_CONFIG_SHOW_DICT_LABEL);
     g_signal_connect ((gpointer) widget, "toggled",
@@ -1146,11 +1097,15 @@ create_toolbar_page (void)
     gtk_widget_show (hbox);
     label = gtk_label_new ("    ");
     gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 0);
-
     gtk_widget_show (label);
     widget = create_check_button (SCIM_ANTHY_CONFIG_SHOW_DICT_ADMIN_LABEL);
     gtk_box_pack_start (GTK_BOX (hbox), widget, FALSE, FALSE, 0);
 
+    hbox = gtk_hbox_new (FALSE, 0);
+    gtk_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 2);
+    gtk_widget_show (hbox);
+    label = gtk_label_new ("    ");
+    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 0);
     gtk_widget_show (label);
     widget = create_check_button (SCIM_ANTHY_CONFIG_SHOW_ADD_WORD_LABEL);
     gtk_box_pack_start (GTK_BOX (hbox), widget, FALSE, FALSE, 0);
@@ -1228,39 +1183,6 @@ create_appearance_page (void)
 }
 
 static GtkWidget *
-create_about_page ()
-{
-    GtkWidget *vbox, *label;
-    gchar str[256];
-
-    vbox = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox);
-
-    g_snprintf (
-        str, 256,
-        _("<span size=\"20000\">"
-          "%s-%s"
-          "</span>\n\n"
-
-          "<span size=\"16000\" style=\"italic\">"
-          "A Japanese input method module\nfor SCIM using Anthy"
-          "</span>\n\n\n\n"
-
-          "<span size=\"12000\">"
-          "Copyright 2005-2006, Takuro Ashie &lt;ashie@homa.ne.jp&gt;"
-          "</span>"),
-        PACKAGE, PACKAGE_VERSION);
-
-    label = gtk_label_new (NULL);
-    gtk_label_set_justify (GTK_LABEL (label), GTK_JUSTIFY_CENTER);
-    gtk_label_set_markup (GTK_LABEL (label), str);
-    gtk_box_pack_start (GTK_BOX (vbox), label, TRUE, TRUE, 0);
-    gtk_widget_show (label);
-
-    return vbox;
-}
-
-static GtkWidget *
 create_setup_window (void)
 {
     static GtkWidget *window = NULL;
@@ -1275,12 +1197,6 @@ create_setup_window (void)
         // Create the common page.
         GtkWidget *page = create_common_page ();
         GtkWidget *label = gtk_label_new (_("Common"));
-        gtk_widget_show (label);
-        gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
-
-        // Create the symbols page.
-        page = create_symbols_page ();
-        label = gtk_label_new (_("Symbols"));
         gtk_widget_show (label);
         gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
 
@@ -1299,12 +1215,6 @@ create_setup_window (void)
         // Create the kana page.
         page = kana_page_create_ui ();
         label = gtk_label_new (_("Kana typing"));
-        gtk_widget_show (label);
-        gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
-
-        // Create the learning page.
-        page = create_prediction_page ();
-        label = gtk_label_new (_("Prediction"));
         gtk_widget_show (label);
         gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
 
@@ -1335,12 +1245,6 @@ create_setup_window (void)
         // Create the appearance  page.
         page = create_appearance_page ();
         label = gtk_label_new (_("Appearance"));
-        gtk_widget_show (label);
-        gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
-
-        // Create the appearance  page.
-        page = create_about_page ();
-        label = gtk_label_new (_("About"));
         gtk_widget_show (label);
         gtk_notebook_append_page (GTK_NOTEBOOK (notebook), page, label);
 
@@ -1432,14 +1336,12 @@ setup_key_theme_menu (GtkOptionMenu *omenu)
                                      (gpointer) (on_key_theme_menu_changed),
                                      NULL);
 
-    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                 KEY_THEME_INDEX_DEFAULT);
+    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), 1);
 
     if (__config_key_theme_file == __user_style_file.get_file_name () ||
         __config_key_theme      == __user_style_file.get_title ())
     {
-        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                     KEY_THEME_INDEX_USER_DEFINED);
+        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), 0);
 
     } else {
         GList *node, *list = gtk_container_get_children (GTK_CONTAINER (menu));
@@ -1500,66 +1402,52 @@ setup_widget_value (void)
             }
         }
     }
+
+    for (unsigned int i = 0; config_keyboards_reverse_learning[i].key; i++) {
+        if (config_keyboards_reverse_learning[i].widget) {
+            gtk_entry_set_text (
+                GTK_ENTRY (config_keyboards_reverse_learning[i].widget),
+                config_keyboards_reverse_learning[i].value.c_str ());
+        }
+    }
     
     for (unsigned int i = 0; config_color_common[i].fg_key; i++) {
         ColorConfigData &entry = config_color_common[i];
         if (entry.widget) {
-            scim_anthy_color_button_set_colors (SCIM_ANTHY_COLOR_BUTTON (entry.widget),
-                                                entry.fg_value, entry.bg_value);
+            scim_color_button_set_colors (SCIM_COLOR_BUTTON (entry.widget),
+                                          entry.fg_value, entry.bg_value);
         }
     }
 
     gtk_option_menu_set_history
-        (GTK_OPTION_MENU (__widget_key_categories_menu),
-         KEY_CATEGORY_INDEX_ALL);
-    GtkTreeView *treeview = GTK_TREE_VIEW (__widget_key_list_view);
-    GtkListStore *store = GTK_LIST_STORE (gtk_tree_view_get_model (treeview));
-    gtk_list_store_clear (store);
-    for (unsigned int i = 0; i < __key_conf_pages_num; i++)
-        append_key_bindings (treeview, i, NULL);
+        (GTK_OPTION_MENU (__widget_key_categories_menu), 0);
     gtk_widget_set_sensitive (__widget_key_filter, FALSE);
     gtk_widget_set_sensitive (__widget_key_filter_button, FALSE);
+    GtkTreeModel *model;
+    model = gtk_tree_view_get_model (GTK_TREE_VIEW (__widget_key_list_view));
+    gtk_list_store_clear (GTK_LIST_STORE (model));
+    append_key_bindings (GTK_TREE_VIEW (__widget_key_list_view), 0, NULL);
 
     // setup option menu
     setup_key_theme_menu (GTK_OPTION_MENU (__widget_key_theme_menu));
 }
 
-bool operator < (const StyleFile &left, const StyleFile &right)
-{
-    if (const_cast<StyleFile&>(left).get_title() <
-        const_cast<StyleFile&>(right).get_title())
-    {
-        return true;
-    }
-    return false;
-}
-
-bool operator > (const StyleFile &left, const StyleFile &right)
-{
-    if (const_cast<StyleFile&>(left).get_title() >
-        const_cast<StyleFile&>(right).get_title())
-    {
-        return true;
-    }
-    return false;
-}
-
 static void
 load_style_files (const char *dirname)
 {
-    GDir *dir;
-    GError *error = NULL;
-    const gchar *entry;
+	GDir *dir;
+	GError *error = NULL;
+	const gchar *entry;
 
     // load system wide style files
-    dir = g_dir_open (dirname, 0, &error);
-    if (error)
-    {
-        //g_warning ("%s", error->message);
-        g_error_free (error);
-    }
+	dir = g_dir_open (dirname, 0, &error);
+	if (error)
+	{
+		//g_warning ("%s", error->message);
+		g_error_free (error);
+	}
 
-    if (dir) {
+	if (dir) {
         while ((entry = g_dir_read_name (dir)))
         {
             String file = dirname;
@@ -1575,7 +1463,6 @@ load_style_files (const char *dirname)
         }
         g_dir_close (dir);
     }
-    std::sort(__style_list.begin(), __style_list.end());
 }
 
 static void
@@ -1621,6 +1508,11 @@ load_config (const ConfigPointer &config)
         }
     }
 
+    for (unsigned int i = 0; config_keyboards_reverse_learning[i].key; i++) {
+        StringConfigData &entry = config_keyboards_reverse_learning[i];
+        entry.value = config->read (String (entry.key), entry.value);
+    }
+
     for (unsigned int i = 0; config_color_common[i].fg_key; i++) {
         ColorConfigData &entry = config_color_common[i];
         entry.fg_value = config->read (String (entry.fg_key), entry.fg_value);
@@ -1645,6 +1537,9 @@ load_config (const ConfigPointer &config)
         for (unsigned int i = 0; __key_conf_pages[j].data[i].key; i++)
             __key_conf_pages[j].data[i].changed = false;
     }
+
+    for (unsigned int i = 0; config_keyboards_reverse_learning[i].key; i++)
+        config_keyboards_reverse_learning[i].changed = false;
 
     for (unsigned int i = 0; config_color_common[i].fg_key; i++)
         config_color_common[i].changed = false;
@@ -1695,13 +1590,18 @@ save_config (const ConfigPointer &config)
         }
     }
 
+    for (unsigned int i = 0; config_keyboards_reverse_learning[i].key; i++) {
+        StringConfigData &entry = config_keyboards_reverse_learning[i];
+        if (entry.changed)
+            entry.value = config->write (String (entry.key), entry.value);
+        entry.changed = false;
+    }
+
     for (unsigned int i = 0; config_color_common[i].fg_key; i++) {
         ColorConfigData &entry = config_color_common[i];
         if (entry.changed) {
-            entry.fg_value = config->write (String (entry.fg_key),
-                                            entry.fg_value);
-            entry.bg_value = config->write (String (entry.bg_key),
-                                            entry.bg_value);
+            entry.fg_value = config->write (String (entry.fg_key), entry.fg_value);
+            entry.bg_value = config->write (String (entry.bg_key), entry.bg_value);
         }
         entry.changed = false;
     }
@@ -1767,7 +1667,7 @@ on_default_editable_changed (GtkEditable *editable,
     }
 }
 
-static void
+void
 on_default_key_selection_clicked (GtkButton *button,
                                   gpointer   user_data)
 {
@@ -1893,14 +1793,14 @@ on_key_category_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
     if (idx >= 0 && idx < (gint) __key_conf_pages_num) {
         append_key_bindings (treeview, idx, NULL);
 
-    } else if (idx == KEY_CATEGORY_INDEX_SEARCH_BY_KEY) {
+    } else if (idx == INDEX_SEARCH_BY_KEY) {
         // search by key
         use_filter = true;
         const char *str = gtk_entry_get_text (GTK_ENTRY (__widget_key_filter));
         for (unsigned int i = 0; i < __key_conf_pages_num; i++)
             append_key_bindings (treeview, i, str);
 
-    } else if (idx == KEY_CATEGORY_INDEX_ALL) {
+    } else if (idx == INDEX_ALL) {
         // all
         for (unsigned int i = 0; i < __key_conf_pages_num; i++)
             append_key_bindings (treeview, i, NULL);
@@ -1935,11 +1835,11 @@ on_key_theme_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
     }
 
     // set new key bindings
-    if (idx == KEY_THEME_INDEX_USER_DEFINED) {
+    if (idx == 0) {
         __config_key_theme      = String ("User defined");
         __config_key_theme_file = String (""); //__user_style_file.get_file_name ();
 
-    } else if (idx == KEY_THEME_INDEX_DEFAULT) {
+    } else if (idx == 1) {
         for (unsigned int j = 0; j < __key_conf_pages_num; j++) {
             for (unsigned int i = 0; __key_conf_pages[j].data[i].key; i++) {
                 __key_conf_pages[j].data[i].value
@@ -1973,24 +1873,16 @@ on_key_theme_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
     }
 
     // sync widgets
-    if (idx != KEY_THEME_INDEX_USER_DEFINED) {
+    if (idx != 0) {
         gtk_option_menu_set_history
-            (GTK_OPTION_MENU (__widget_key_categories_menu),
-             KEY_CATEGORY_INDEX_ALL);
+            (GTK_OPTION_MENU (__widget_key_categories_menu), 0);
         gtk_widget_set_sensitive (__widget_key_filter, FALSE);
         gtk_widget_set_sensitive (__widget_key_filter_button, FALSE);
         GtkTreeModel *model;
         model = gtk_tree_view_get_model (
             GTK_TREE_VIEW (__widget_key_list_view));
         gtk_list_store_clear (GTK_LIST_STORE (model));
-#if 0
-        append_key_bindings (GTK_TREE_VIEW (__widget_key_list_view),
-                             KEY_CATEGORY_INDEX_ALL, NULL);
-#else
-        for (unsigned int i = 0; i < __key_conf_pages_num; i++)
-            append_key_bindings (GTK_TREE_VIEW (__widget_key_list_view),
-                                 i, NULL);
-#endif
+        append_key_bindings (GTK_TREE_VIEW (__widget_key_list_view), 0, NULL);
     }
 
     __config_changed = true;
@@ -2103,13 +1995,13 @@ on_dict_launch_button_clicked (GtkButton *button, gpointer user_data)
 }
 
 static void
-on_color_button_changed (ScimAnthyColorButton *button,
+on_color_button_changed (ScimColorButton *button,
                          gpointer         user_data)
 {
     ColorConfigData *entry = static_cast <ColorConfigData*> (user_data);
 
     if (entry->widget) {
-        scim_anthy_color_button_get_colors (button, &entry->fg_value, &entry->bg_value);
+        scim_color_button_get_colors (button, &entry->fg_value, &entry->bg_value);
         entry->changed = true;
         __config_changed = true;
     }

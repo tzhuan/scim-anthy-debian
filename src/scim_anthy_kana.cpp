@@ -17,11 +17,7 @@
  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
 
-#include <string.h>
-
 #include "scim_anthy_kana.h"
-#include "scim_anthy_factory.h"
-#include "scim_anthy_imengine.h"
 #include "scim_anthy_default_tables.h"
 #include "scim_anthy_utils.h"
 
@@ -85,8 +81,8 @@ to_half_voiced_consonant (String str)
     return str;
 }
 
-KanaConvertor::KanaConvertor (AnthyInstance &anthy)
-    : m_anthy (anthy)
+KanaConvertor::KanaConvertor ()
+    : m_ten_key_type (SCIM_ANTHY_TEN_KEY_FOLLOW_MODE)
 {
 }
 
@@ -95,8 +91,7 @@ KanaConvertor::~KanaConvertor ()
 }
 
 bool
-KanaConvertor::can_append (const KeyEvent & key,
-                           bool             ignore_space)
+KanaConvertor::can_append (const KeyEvent & key)
 {
     // ignore key release.
     if (key.is_key_release ())
@@ -141,11 +136,9 @@ KanaConvertor::append (const KeyEvent & key,
         (key.code >= SCIM_KEY_KP_Multiply &&
          key.code <= SCIM_KEY_KP_9))
     {
-        String ten_key_type = m_anthy.get_factory()->m_ten_key_type;
-
         for (unsigned int i = 0; table[i].code; i++) {
             if (table[i].code == key.code) {
-                if (ten_key_type == "Wide")
+                if (m_ten_key_type == SCIM_ANTHY_TEN_KEY_WIDE)
                     util_convert_to_wide (result, table[i].kana);
                 else
                     result = utf8_mbstowcs (table[i].kana);
@@ -199,19 +192,18 @@ KanaConvertor::append (const KeyEvent & key,
 
     String s;
     s += key.get_ascii_code ();
+    result = utf8_mbstowcs (s);
     raw    = s;
+    m_pending = String ();
 
-    return append (raw, result, pending);
+    return false;
 }
 
 bool
-KanaConvertor::append (const String & str,
-                       WideString   & result,
-                       WideString   & pending)
+KanaConvertor::append (const String   & str,
+                       WideString     & result,
+                       WideString     & pending)
 {
-    result = utf8_mbstowcs (str);
-    m_pending = String ();
-
     return false;
 }
 
@@ -240,12 +232,36 @@ KanaConvertor::flush_pending (void)
 }
 
 void
-KanaConvertor::reset_pending (const WideString &result, const String &raw)
+KanaConvertor::set_case_sensitive (bool sens)
+{
+}
+
+bool
+KanaConvertor::get_case_sensitive (void)
+{
+    return false;
+}
+
+void
+KanaConvertor::set_ten_key_type (TenKeyType type)
+{
+    m_ten_key_type = type;
+}
+
+TenKeyType
+KanaConvertor::get_ten_key_type (void)
+{
+    return m_ten_key_type;
+}
+
+void
+KanaConvertor::set_pending (String str)
 {
     m_pending = String ();
-    if (has_voiced_consonant (utf8_wcstombs (result)))
-        m_pending = utf8_wcstombs (result);
+    if (has_voiced_consonant (str))
+        m_pending = str;
 }
+
 /*
 vi:ts=4:nowrap:ai:expandtab
 */

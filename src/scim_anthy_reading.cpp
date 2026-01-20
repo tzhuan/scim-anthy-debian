@@ -18,8 +18,6 @@
  */
 
 #include "scim_anthy_reading.h"
-#include "scim_anthy_factory.h"
-#include "scim_anthy_imengine.h"
 #include "scim_anthy_utils.h"
 
 using namespace scim_anthy;
@@ -94,17 +92,15 @@ ReadingSegment::split (ReadingSegments &segments)
 
 
 
-Reading::Reading (AnthyInstance &anthy)
+Reading::Reading (AnthyInstance &anthy, Key2KanaTableSet &tables)
     : m_anthy           (anthy),
-      //m_key2kana_tables (tables),
-      m_key2kana_normal (anthy, m_key2kana_tables),
-      m_kana            (anthy),
-      m_nicola          (anthy, m_nicola_tables),
+      m_key2kana_tables (tables),
+      m_key2kana_normal (m_key2kana_tables),
+      m_nicola          (anthy),
       m_key2kana        (&m_key2kana_normal),
       m_segment_pos     (0),
       m_caret_offset    (0)
 {
-    m_nicola_tables.set_typing_method (SCIM_ANTHY_TYPING_METHOD_NICOLA);
 }
 
 Reading::~Reading ()
@@ -197,37 +193,41 @@ Reading::finish (void)
 void
 Reading::clear (void)
 {
-    m_key2kana_normal.clear ();
+    m_key2kana->clear ();
     m_kana.clear ();
-    m_nicola.clear ();
     m_segments.clear ();
     m_segment_pos  = 0;
     m_caret_offset = 0;
 }
 
 WideString
-Reading::get (unsigned int start, int len, StringType type)
+Reading::get (unsigned int start, int end, StringType type)
 {
     WideString str;
+    get (str, start, end, type);
+    return str;
+}
+
+void
+Reading::get (WideString & str, unsigned int start, int len, StringType type)
+{
     unsigned int pos = 0, end = len > 0 ? start + len : get_length () - start;
     WideString kana;
     String raw;
 
-    if (start >= end)
-        return str;
-    if (start >= get_length ())
-        return str;
+    if (start >= end) return;
+    if (start >= get_length ()) return;
 
     switch (type) {
     case SCIM_ANTHY_STRING_LATIN:
-        raw = get_raw (start, len);
+        get_raw (raw, start, len);
         str = utf8_mbstowcs (raw);
-        return str;
+        return;
 
     case SCIM_ANTHY_STRING_WIDE_LATIN:
-        raw = get_raw (start, len);
+        get_raw (raw, start, len);
         util_convert_to_wide (str, raw);
-        return str;
+        return;
 
     default:
         break;
@@ -271,18 +271,22 @@ Reading::get (unsigned int start, int len, StringType type)
     default:
         break;
     }
-
-    return str;
 }
 
 String
-Reading::get_raw (unsigned int start, int len)
+Reading::get_raw (unsigned int start, int end)
 {
     String str;
+    get_raw (str, start, end);
+    return str;
+}
+
+void
+Reading::get_raw (String & str, unsigned int start, int len)
+{
     unsigned int pos = 0, end = len > 0 ? start + len : get_length () - start;
 
-    if (start >= end)
-        return str;
+    if (start >= end) return;
 
     for (unsigned int i = 0; i < m_segments.size (); i++) {
         if (pos >= start || pos + m_segments[i].kana.length () > start) {
@@ -295,8 +299,6 @@ Reading::get_raw (unsigned int start, int len)
         if (pos >= end)
             break;
     }
-
-    return str;
 }
 
 void
@@ -328,71 +330,6 @@ Reading::split_segment (unsigned int seg_id)
         m_segment_pos += m_caret_offset;
         m_caret_offset = 0;
     }
-}
-
-bool
-Reading::append (const KeyEvent & key,
-                 const String   & string)
-{
-    bool was_pending;
-    WideString result, pending;
-    bool need_commiting;
-
-    if (!m_kana.can_append (key, true) &&
-        !m_key2kana->can_append (key, true))
-        return false;
-
-    if (m_caret_offset != 0) {
-        split_segment (m_segment_pos);
-        reset_pending ();
-    }
-
-    if (m_kana.can_append (key))
-        was_pending = m_kana.is_pending ();
-    else
-        was_pending = m_key2kana->is_pending ();
-
-    if (m_kana.can_append (key))
-        need_commiting = m_kana.append (string, result, pending);
-    else
-        need_commiting = m_key2kana->append (string, result, pending);
-
-    ReadingSegments::iterator begin = m_segments.begin ();
-
-    // fix previous segment and prepare next segment if needed
-    if (!result.empty () || !pending.empty ()) {
-        if (!was_pending ||  // previous segment was already fixed
-            need_commiting)  // previous segment has been fixed
-        {
-            ReadingSegment c;
-            m_segments.insert (begin + m_segment_pos, c);
-            m_segment_pos++;
-        }
-    }
-
-    // fill segment
-    if (result.length() > 0 && pending.length () > 0) {
-        m_segments[m_segment_pos - 1].kana = result;
-
-        ReadingSegment c;
-        c.raw += string;
-        c.kana = pending;
-        m_segments.insert (begin + m_segment_pos, c);
-        m_segment_pos++;
-
-    } else if (result.length () > 0) {
-        m_segments[m_segment_pos - 1].raw += string;
-        m_segments[m_segment_pos - 1].kana = result;
-
-    } else if (pending.length () > 0) {
-        m_segments[m_segment_pos - 1].raw += string;
-        m_segments[m_segment_pos - 1].kana = pending;
-
-    } else {
-
-    }
-
-    return false;
 }
 
 void
@@ -467,7 +404,7 @@ Reading::erase (unsigned int start, int len, bool allow_split)
             }
         }
 
-        // Now all letters in the range are removed.
+        // Now all letters in the range is removed.
         // Exit the loop.
         if (len <= 0)
             break;
@@ -486,21 +423,20 @@ Reading::reset_pending (void)
 {
     if (m_key2kana->is_pending ())
         m_key2kana->clear ();
-    if (m_kana.is_pending ())
-        m_kana.clear ();
 
     if (m_segment_pos <= 0)
         return;
 
-    m_key2kana->reset_pending (m_segments[m_segment_pos - 1].kana,
-                               m_segments[m_segment_pos - 1].raw);
-    m_kana.reset_pending (m_segments[m_segment_pos - 1].kana,
-                          m_segments[m_segment_pos - 1].raw);
+    for (unsigned int i = 0;
+         i < m_segments[m_segment_pos - 1].raw.length ();
+         i++)
+    {
+        WideString result, pending;
+        m_key2kana->append (m_segments[m_segment_pos - 1].raw.substr(i, 1),
+                            result, pending);
+    }
 
-    // FIXME! this code breaks pending state on normal input mode.
-    m_key2kana->reset_pseudo_ascii_mode();
-    for (unsigned int i = 0; i < m_segment_pos; i++)
-        m_key2kana->process_pseudo_ascii_mode(m_segments[i].kana);
+    m_kana.set_pending (utf8_wcstombs (m_segments[m_segment_pos - 1].kana));
 }
 
 unsigned int
@@ -574,7 +510,7 @@ Reading::move_caret (int step, bool allow_split)
 
     if (allow_split) {
         unsigned int pos = get_caret_pos ();
-        if (step < 0 && pos < (int) abs (step)) {
+        if (step < 0 && pos < abs (step)) {
             // lower limit
             m_segment_pos = 0;
 
@@ -600,7 +536,7 @@ Reading::move_caret (int step, bool allow_split)
         }
 
     } else {
-        if (step < 0 && m_segment_pos < (int) abs (step)) {
+        if (step < 0 && m_segment_pos < abs (step)) {
             // lower limit
             m_segment_pos = 0;
 
@@ -618,26 +554,34 @@ Reading::move_caret (int step, bool allow_split)
 }
 
 void
-Reading::set_typing_method (TypingMethod method)
+Reading::set_ten_key_type (TenKeyType type)
 {
-    Key2KanaTable *fundamental_table = NULL;
+    m_key2kana_normal.set_ten_key_type (type);
+    m_kana.set_ten_key_type (type);
+    m_nicola.set_ten_key_type (type);
+}
 
+TenKeyType
+Reading::get_ten_key_type (void)
+{
+    return m_key2kana->get_ten_key_type ();
+}
+
+void
+Reading::set_typing_method (TypingMethod method,
+                            Key2KanaTable *fundamental_table)
+{
     if (method == SCIM_ANTHY_TYPING_METHOD_NICOLA) {
-        fundamental_table = m_anthy.get_factory()->m_custom_nicola_table;
         m_key2kana = &m_nicola;
-        m_nicola_tables.set_typing_method (method, fundamental_table);
-        m_nicola.set_case_sensitive (true);
-    } else if (method == SCIM_ANTHY_TYPING_METHOD_KANA) {
-        fundamental_table = m_anthy.get_factory()->m_custom_kana_table;
-        m_key2kana = &m_key2kana_normal;
-        m_key2kana_tables.set_typing_method (method, fundamental_table);
-        m_key2kana_normal.set_case_sensitive (true);
     } else {
-        fundamental_table = m_anthy.get_factory()->m_custom_romaji_table;
         m_key2kana = &m_key2kana_normal;
         m_key2kana_tables.set_typing_method (method, fundamental_table);
-        m_key2kana_normal.set_case_sensitive (false);
     }
+
+    if (method == SCIM_ANTHY_TYPING_METHOD_KANA)
+        m_key2kana_normal.set_case_sensitive (true);
+    else
+        m_key2kana_normal.set_case_sensitive (false);
 }
 
 TypingMethod
@@ -647,104 +591,4 @@ Reading::get_typing_method (void)
         return SCIM_ANTHY_TYPING_METHOD_NICOLA;
     else
         return m_key2kana_tables.get_typing_method ();
-}
-
-void
-Reading::set_period_style (PeriodStyle style)
-{
-    m_key2kana_tables.set_period_style (style);
-}
-
-PeriodStyle
-Reading::get_period_style (void)
-{
-    return m_key2kana_tables.get_period_style ();
-}
-
-void
-Reading::set_comma_style (CommaStyle style)
-{
-    m_key2kana_tables.set_comma_style (style);
-}
-
-CommaStyle
-Reading::get_comma_style (void)
-{
-    return m_key2kana_tables.get_comma_style ();
-}
-
-void
-Reading::set_bracket_style (BracketStyle style)
-{
-    m_key2kana_tables.set_bracket_style (style);
-}
-
-BracketStyle
-Reading::get_bracket_style (void)
-{
-    return m_key2kana_tables.get_bracket_style ();
-}
-
-void
-Reading::set_slash_style (SlashStyle style)
-{
-    m_key2kana_tables.set_slash_style (style);
-}
-
-SlashStyle
-Reading::get_slash_style (void)
-{
-    return m_key2kana_tables.get_slash_style ();
-}
-
-void
-Reading::set_symbol_width (bool half)
-{
-    m_key2kana_tables.set_symbol_width (half);
-}
-
-bool
-Reading::get_symbol_width (void)
-{
-    return m_key2kana_tables.symbol_is_half ();
-}
-
-void
-Reading::set_number_width (bool half)
-{
-    m_key2kana_tables.set_number_width (half);
-}
-
-bool
-Reading::get_number_width (void)
-{
-    return m_key2kana_tables.number_is_half ();
-}
-
-void
-Reading::set_pseudo_ascii_mode (int mode)
-{
-    m_key2kana_normal.set_pseudo_ascii_mode (mode);
-}
-
-bool
-Reading::is_pseudo_ascii_mode (void)
-{
-    return m_key2kana_normal.is_pseudo_ascii_mode ();
-}
-
-void
-Reading::reset_pseudo_ascii_mode (void)
-{
-    if (m_key2kana_normal.is_pseudo_ascii_mode () &&
-        m_key2kana_normal.is_pending ())
-    {
-        ReadingSegment c;
-        ReadingSegments::iterator it = m_segments.begin ();
-
-        /* separate to another segment */
-        m_key2kana_normal.reset_pseudo_ascii_mode ();
-        m_segments.insert (it + m_segment_pos, c);
-        m_segment_pos++;
-    }
 }

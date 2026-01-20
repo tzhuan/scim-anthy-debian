@@ -30,38 +30,44 @@
 
 using namespace scim;
 
-class AnthyInstance;
-
 namespace scim_anthy {
 
 class KanaConvertor : public Key2KanaConvertorBase
 {
 public:
-               KanaConvertor      (AnthyInstance    & anthy);
+               KanaConvertor      ();
     virtual   ~KanaConvertor      ();
 
-    bool       can_append         (const KeyEvent   & key,
-                                   bool               ignore_space = false);
-    bool       append             (const KeyEvent   & key,
-                                   WideString       & result,
-                                   WideString       & pending,
-                                   String           & raw);
-    bool       append             (const String     & raw,
-                                   WideString       & result,
-                                   WideString       & pending);
+    bool       can_append         (const KeyEvent & key);
+
+    bool       append             (const KeyEvent & key,
+                                   WideString     & result,
+                                   WideString     & pending,
+                                   String         & raw);
+    bool       append             (const String   & str,
+                                   WideString     & result,
+                                   WideString     & pending);
     void       clear              (void);
 
     bool       is_pending         (void);
     WideString get_pending        (void);
     WideString flush_pending      (void);
-    void       reset_pending      (const WideString & result,
-                                   const String     & raw);
+
+    void       set_case_sensitive (bool sens);
+    bool       get_case_sensitive (void);
+
+    void       set_ten_key_type   (TenKeyType type);
+    TenKeyType get_ten_key_type   (void);
+
+public:
+    void       set_pending        (String str);
 
 private:
-    AnthyInstance &m_anthy;
+    // mode
+    TenKeyType m_ten_key_type;
 
     // state
-    String         m_pending;
+    String     m_pending;
 };
 
 }

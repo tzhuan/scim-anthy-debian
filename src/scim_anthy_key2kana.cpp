@@ -19,20 +19,14 @@
  */
 
 #include "scim_anthy_key2kana.h"
-#include "scim_anthy_factory.h"
-#include "scim_anthy_imengine.h"
-#include "scim_anthy_utils.h"
 
 using namespace scim_anthy;
 
-Key2KanaConvertor::Key2KanaConvertor (AnthyInstance    & anthy,
-                                      Key2KanaTableSet & tables)
-    : m_anthy                   (anthy),
-      m_tables                  (tables),
-      m_is_in_pseudo_ascii_mode (false)
+Key2KanaConvertor::Key2KanaConvertor (Key2KanaTableSet & tables)
+    : m_tables         (tables),
+      m_case_sensitive (false),
+      m_ten_key_type   (SCIM_ANTHY_TEN_KEY_FOLLOW_MODE)
 {
-    set_case_sensitive (false);
-    set_pseudo_ascii_mode (0);
 }
 
 Key2KanaConvertor::~Key2KanaConvertor ()
@@ -40,8 +34,7 @@ Key2KanaConvertor::~Key2KanaConvertor ()
 }
 
 bool
-Key2KanaConvertor::can_append (const KeyEvent & key,
-                               bool             ignore_space)
+Key2KanaConvertor::can_append (const KeyEvent & key)
 {
     // ignore key release.
     if (key.is_key_release ())
@@ -54,11 +47,16 @@ Key2KanaConvertor::can_append (const KeyEvent & key,
         return false;
     }
 
-    if (isprint(key.get_ascii_code ()) &&
-        (ignore_space || !isspace(key.get_ascii_code ())))
+    if (isprint(key.get_ascii_code ()) && !isspace(key.get_ascii_code ()))
         return true;
 
-    if (util_key_is_keypad (key))
+    if (key.code >= SCIM_KEY_KP_0 && key.code <= SCIM_KEY_KP_9)
+        return true;
+
+    if (key.code >= SCIM_KEY_KP_Multiply && key.code <= SCIM_KEY_KP_Divide)
+        return true;
+
+    if (key.code == SCIM_KEY_KP_Equal)
         return true;
 
     return false;
@@ -70,54 +68,86 @@ Key2KanaConvertor::append (const KeyEvent & key,
                            WideString & pending,
                            String &raw)
 {
+    bool is_ten_key = true;
+
     if (!can_append (key))
         return false;
 
-    m_last_key = key;
+    char str[2];
 
-    util_keypad_to_string (raw, key);
+    switch (key.code) {
+    case SCIM_KEY_KP_Equal:
+        str[0] = '=';
+        break;
 
-    if (util_key_is_keypad (key)) {
-        bool retval = false;
-        WideString wide;
-        String ten_key_type = m_anthy.get_factory()->m_ten_key_type;
+    case SCIM_KEY_KP_Multiply:
+        str[0] = '*';
+        break;
 
-        // convert key pad string to wide
-        if ((ten_key_type == "FollowMode" &&
-             (m_anthy.get_input_mode () == SCIM_ANTHY_MODE_LATIN ||
-              m_anthy.get_input_mode () == SCIM_ANTHY_MODE_HALF_KATAKANA)) ||
-            ten_key_type == "Half")
-        {
-            wide = utf8_mbstowcs (raw);
-        } else {
-            util_convert_to_wide (wide, raw);
-        }
+    case SCIM_KEY_KP_Add:
+        str[0] = '+';
+        break;
 
-        // join to previous string
-        if (!m_exact_match.is_empty()) {
-            if (!m_exact_match.get_result(0).empty() &&
-                m_exact_match.get_result(1).empty())
-            {
-                result = utf8_mbstowcs (m_exact_match.get_result(0));
-            } else {
-                retval = true; /* commit prev pending */
-            }
-            result += wide;
-        } else {
-            if (m_pending.length () > 0)
-                retval = true; /* commit prev pending */
-            result = wide;
-        }
+    case SCIM_KEY_KP_Separator:
+        str[0] = ',';
+        break;
 
-        m_pending.clear ();
-        m_exact_match.clear ();
+    case SCIM_KEY_KP_Subtract:
+        str[0] = '-';
+        break;
 
-        return retval;
+    case SCIM_KEY_KP_Decimal:
+        str[0] = '.';
+        break;
 
-    } else {
-        // the key isn't keypad
-        return append (raw, result, pending);
+    case SCIM_KEY_KP_Divide:
+        str[0] = '/';
+        break;
+
+    case SCIM_KEY_KP_0:
+    case SCIM_KEY_KP_1:
+    case SCIM_KEY_KP_2:
+    case SCIM_KEY_KP_3:
+    case SCIM_KEY_KP_4:
+    case SCIM_KEY_KP_5:
+    case SCIM_KEY_KP_6:
+    case SCIM_KEY_KP_7:
+    case SCIM_KEY_KP_8:
+    case SCIM_KEY_KP_9:
+        str[0] = '0' + key.code - SCIM_KEY_KP_0;
+        break;
+
+    default:
+        is_ten_key = false;
+        str[0] = key.code;
+        break;
     }
+
+    str[1] = '\0';
+    raw = str;
+
+    bool half = true;
+    bool prev_symbol = m_tables.symbol_is_half ();
+    bool prev_number = m_tables.number_is_half ();
+
+    if (is_ten_key && m_ten_key_type != SCIM_ANTHY_TEN_KEY_FOLLOW_MODE) {
+        if (m_ten_key_type == SCIM_ANTHY_TEN_KEY_HALF)
+            half = true;
+        else if (m_ten_key_type == SCIM_ANTHY_TEN_KEY_WIDE)
+            half = false;
+
+        m_tables.set_symbol_width (half);
+        m_tables.set_number_width (half);
+    }
+
+    bool retval = append (String (str), result, pending);
+
+    if (is_ten_key && m_ten_key_type != SCIM_ANTHY_TEN_KEY_FOLLOW_MODE) {
+        m_tables.set_symbol_width (prev_symbol);
+        m_tables.set_number_width (prev_number);
+    }
+
+    return retval;
 }
 
 bool
@@ -130,11 +160,6 @@ Key2KanaConvertor::append (const String & str,
     bool has_partial_match = false;
     bool retval = false;
 
-    if (m_pseudo_ascii_mode != 0 && process_pseudo_ascii_mode (widestr)) {
-        m_pending += widestr;
-        pending = m_pending;
-        return false;
-    }
     if (!m_case_sensitive) {
         String half = utf8_wcstombs (matching_str);
         for (unsigned int i = 0; i < half.length (); i++)
@@ -143,49 +168,28 @@ Key2KanaConvertor::append (const String & str,
     }
 
     /* find matched table */
-    if ((m_anthy.get_typing_method () == SCIM_ANTHY_TYPING_METHOD_KANA) &&
-        (m_last_key.mask & /*SCIM_KEY_QuirkKanaRoMask*/ (1<<14)) &&
-        (m_anthy.get_factory()->m_kana_layout_ro_key.length () > 0))
-    {
-        // Special treatment for Kana "Ro" key.
-        // This code is a temporary solution. It doesn't care some minor cases.
-        std::vector<String> kana_ro_result;
-        scim_split_string_list (kana_ro_result,
-                                m_anthy.get_factory()->m_kana_layout_ro_key);
-        Key2KanaRule kana_ro_rule("\\", kana_ro_result);
-        result = utf8_mbstowcs (kana_ro_rule.get_result (0));
-        m_pending.clear ();
-        m_exact_match.clear ();
-        if (matching_str == utf8_mbstowcs ("\\")) {
-            return false;
-        } else {
-            return true;
-        }
+    std::vector<Key2KanaTable*> &tables = m_tables.get_tables();
+    for (unsigned int j = 0; j < tables.size(); j++) {
+        if (!tables[j])
+            continue;
 
-    } else {
-        std::vector<Key2KanaTable*> &tables = m_tables.get_tables();
-        for (unsigned int j = 0; j < tables.size(); j++) {
-            if (!tables[j])
-                continue;
+        Key2KanaRules &rules = tables[j]->get_table ();
 
-            Key2KanaRules &rules = tables[j]->get_table ();
-
-            for (unsigned int i = 0; i < rules.size(); i++) {
-                /* matching */
-                String seq = rules[i].get_sequence ();
-                if (!m_case_sensitive) {
-                    for (unsigned int j = 0; j < seq.length (); j++)
-                        seq[j] = tolower (seq[j]);
-                }
-                WideString romaji = utf8_mbstowcs(seq);
-                if (romaji.find (matching_str) == 0) {
-                    if (romaji.length () == matching_str.length ()) {
-                        /* exact match */
-                        exact_match = rules[i];
-                    } else {
-                        /* partial match */
-                        has_partial_match = true;
-                    }
+        for (unsigned int i = 0; i < rules.size(); i++) {
+            /* matching */
+            String seq = rules[i].get_sequence ();
+            if (!m_case_sensitive) {
+                for (unsigned int j = 0; j < seq.length (); j++)
+                    seq[j] = tolower (seq[j]);
+            }
+            WideString romaji = utf8_mbstowcs(seq);
+            if (romaji.find (matching_str) == 0) {
+                if (romaji.length () == matching_str.length ()) {
+                    /* exact match */
+                    exact_match = rules[i];
+                } else {
+                    /* partial match */
+                    has_partial_match = true;
                 }
             }
         }
@@ -199,20 +203,20 @@ Key2KanaConvertor::append (const String & str,
         pending   =  m_pending;
 
     } else if (!exact_match.is_empty()) {
-        if (!exact_match.get_result(1).empty())
+        if (!exact_match.get_continue_string().empty())
             m_exact_match = exact_match;
         else
             m_exact_match.clear ();
-        m_pending = utf8_mbstowcs (exact_match.get_result (1));
-        result    = utf8_mbstowcs (exact_match.get_result (0));
+        m_pending = utf8_mbstowcs (exact_match.get_continue_string ());
+        result    = utf8_mbstowcs (exact_match.get_result ());
         pending   = m_pending;
 
     } else {
         if (!m_exact_match.is_empty()) {
-            if (!m_exact_match.get_result(0).empty() &&
-                m_exact_match.get_result(1).empty())
+            if (!m_exact_match.get_result().empty() &&
+                m_exact_match.get_continue_string().empty())
             {
-                result = utf8_mbstowcs (m_exact_match.get_result(0));
+                result = utf8_mbstowcs (m_exact_match.get_result());
             } else {
                 retval = true; /* commit prev pending */
             }
@@ -245,8 +249,6 @@ Key2KanaConvertor::clear (void)
 {
     m_pending.clear ();
     m_exact_match.clear ();
-    m_last_key = KeyEvent ();
-    reset_pseudo_ascii_mode();
 }
 
 bool
@@ -269,12 +271,12 @@ Key2KanaConvertor::flush_pending (void)
 {
     WideString result;
     if (!m_exact_match.is_empty ()) {
-        if (!m_exact_match.get_result(0).empty() &&
-            m_exact_match.get_result(1).empty())
+        if (!m_exact_match.get_result().empty() &&
+            m_exact_match.get_continue_string().empty())
         {
-            result = utf8_mbstowcs (m_exact_match.get_result(0));
-        } else if (!m_exact_match.get_result(1).empty()) {
-            result += utf8_mbstowcs (m_exact_match.get_result(1));
+            result = utf8_mbstowcs (m_exact_match.get_result());
+        } else if (!m_exact_match.get_continue_string().empty()) {
+            result += utf8_mbstowcs (m_exact_match.get_continue_string());
         } else if (m_pending.length () > 0) {
             result += m_pending;
         }
@@ -284,40 +286,16 @@ Key2KanaConvertor::flush_pending (void)
 }
 
 void
-Key2KanaConvertor::reset_pending (const WideString &result, const String &raw)
+Key2KanaConvertor::set_ten_key_type (TenKeyType type)
 {
-    m_last_key = KeyEvent ();
-
-    for (unsigned int i = 0; i < raw.length (); i++) {
-        WideString res, pend;
-        append (raw.substr(i, 1), res, pend);
-    }
+    m_ten_key_type = type;
 }
 
-bool
-Key2KanaConvertor::process_pseudo_ascii_mode (const WideString & wstr)
+TenKeyType
+Key2KanaConvertor::get_ten_key_type (void)
 {
-    for (unsigned int i = 0; i < wstr.length (); i++) {
-        if ((wstr[i] >= 'A' && wstr[i] <= 'Z') ||
-            iswspace(wstr[i]))
-        {
-            m_is_in_pseudo_ascii_mode = true;
-        } else if (wstr[i] >= 0x80) {
-            m_is_in_pseudo_ascii_mode = false;
-        }
-    }
-
-    return m_is_in_pseudo_ascii_mode;
+    return m_ten_key_type;
 }
-
-void
-Key2KanaConvertor::reset_pseudo_ascii_mode (void)
-{
-    if (m_is_in_pseudo_ascii_mode)
-        m_pending.clear();
-    m_is_in_pseudo_ascii_mode = false;
-}
-
 /*
 vi:ts=4:nowrap:ai:expandtab
 */

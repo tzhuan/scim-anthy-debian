@@ -20,7 +20,7 @@
 #ifndef __SCIM_ANTHY_KEY2KANA_TABLE_H__
 #define __SCIM_ANTHY_KEY2KANA_TABLE_H__
 
-#define Uses_SCIM_TYPES
+#define Uses_SCIM_ICONV
 #include <scim.h>
 #include "scim_anthy_default_tables.h"
 
@@ -39,16 +39,6 @@ typedef enum {
     SCIM_ANTHY_COMMA_WIDE,
     SCIM_ANTHY_COMMA_HALF,
 } CommaStyle;
-
-typedef enum {
-    SCIM_ANTHY_BRACKET_JAPANESE,
-    SCIM_ANTHY_BRACKET_WIDE,
-} BracketStyle;
-
-typedef enum {
-    SCIM_ANTHY_SLASH_JAPANESE,
-    SCIM_ANTHY_SLASH_WIDE,
-} SlashStyle;
 
 typedef enum {
     SCIM_ANTHY_TYPING_METHOD_ROMAJI,
@@ -70,43 +60,38 @@ class Key2KanaRule
 public:
     Key2KanaRule ();
     Key2KanaRule (String sequence,
-                  const std::vector<String> &result);
+                  String result,
+                  String cont);
     virtual ~Key2KanaRule ();
 
-    String get_sequence        (void);
-    String get_result          (unsigned int idx);
+    String get_sequence        (void) { return m_sequence; }
+    String get_result          (void) { return m_result; }
+    String get_continue_string (void) { return m_continue; }
 
     void   clear               (void);
 
     bool   is_empty            (void);
 
 private:
-    String              m_sequence;
-    std::vector<String> m_result;
+    String m_sequence;
+    String m_result;
+    String m_continue;
 };
 
 
 class Key2KanaTable
 {
 public:
-    Key2KanaTable (WideString  name);
-    Key2KanaTable (WideString  name,
-                   ConvRule   *table);
-    Key2KanaTable (WideString  name,
-                   NicolaRule *table);
+    Key2KanaTable (WideString name);
+    Key2KanaTable (WideString name,
+                   ConvRule *table);
     virtual ~Key2KanaTable ();
 
     Key2KanaRules & get_table   (void) { return m_rules; }
 
     void            append_rule (String sequence,
-                                 const std::vector<String> &result);
-    void            append_rule (String sequence,
                                  String result,
                                  String cont);
-    void            append_rule (String sequence,
-                                 String normal,
-                                 String left_shift,
-                                 String right_shift);
     void            clear       (void);
 
 private:
@@ -130,8 +115,6 @@ public:
     void set_number_width        (bool           half);
     void set_period_style        (PeriodStyle    style);
     void set_comma_style         (CommaStyle     style);
-    void set_bracket_style       (BracketStyle   style);
-    void set_slash_style         (SlashStyle     style);
 
     TypingMethod
          get_typing_method       (void) { return m_typing_method; }
@@ -141,13 +124,9 @@ public:
          get_period_style        (void) { return m_period_style; }
     CommaStyle
          get_comma_style         (void) { return m_comma_style; }
-    BracketStyle
-         get_bracket_style       (void) { return m_bracket_style; }
-    SlashStyle
-         get_slash_style         (void) { return m_slash_style; }
 
 #if 0
-    void set_use_consonant_table (bool use);
+    // void set_use_consonant_table (bool use);
     void set_use_symbol_table    (bool use);
     void set_use_number_table    (bool use);
     void set_use_period_table    (bool use);
@@ -176,8 +155,6 @@ private:
     TypingMethod m_typing_method;
     PeriodStyle  m_period_style;
     CommaStyle   m_comma_style;
-    BracketStyle m_bracket_style;
-    SlashStyle   m_slash_style;
     bool         m_use_half_symbol;
     bool         m_use_half_number;
 };
