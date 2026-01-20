@@ -1,0 +1,3 @@
+# Remove *.gmo files which will be recreated anyway
+po/de.gmo
+po/ja.gmo

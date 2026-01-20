@@ -15,6 +15,8 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * Remove trailing whitespace in debian/rules (routine-update)
   * Trim trailing whitespace.
   * d/copyright: DEP5
+  * Fix clean target
+    Closes: #1045486
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 

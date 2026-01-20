@@ -6,10 +6,9 @@ export DEB_HOST_MULTIARCH ?= $(shell dpkg-architecture -qDEB_HOST_MULTIARCH)
 %:
 	dh $@
 
-# If --with autoreconf is not available, uncoment line
-# with "autoreconf -i -f" while
-# debian/control: Build-Depends: entry "dh-autoreconf" replaced
-# by "perl, debhelper, autoconf, automake | automaken, libtool".
+override_dh_clean:
+	dh_clean
+	rm -rf libltdl
 
 override_dh_auto_configure:
 #	autoreconf
