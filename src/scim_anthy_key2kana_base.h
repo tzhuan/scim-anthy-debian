@@ -28,38 +28,29 @@ using namespace scim;
 
 namespace scim_anthy {
 
-typedef enum {
-    SCIM_ANTHY_TEN_KEY_HALF,
-    SCIM_ANTHY_TEN_KEY_WIDE,
-    SCIM_ANTHY_TEN_KEY_FOLLOW_MODE,
-} TenKeyType;
-
 class Key2KanaConvertorBase
 {
 public:
     Key2KanaConvertorBase                 () {};
     virtual ~Key2KanaConvertorBase        () {};
 
-    virtual bool       can_append         (const KeyEvent & key) = 0;
+    virtual bool       can_append         (const KeyEvent & key)     = 0;
 
     virtual bool       append             (const KeyEvent & key,
                                            WideString     & result,
                                            WideString     & pending,
-                                           String         & raw) = 0;
+                                           String         & raw)     = 0;
     virtual bool       append             (const String   & str,
                                            WideString     & result,
                                            WideString     & pending) = 0;
-    virtual void       clear              (void) = 0;
+    virtual void       clear              (void)                     = 0;
 
-    virtual bool       is_pending         (void) = 0;
-    virtual WideString get_pending        (void) = 0;
-    virtual WideString flush_pending      (void) = 0;
+    virtual bool       is_pending         (void)                     = 0;
+    virtual WideString get_pending        (void)                     = 0;
+    virtual WideString flush_pending      (void)                     = 0;
 
-    virtual void       set_case_sensitive (bool sensitive) = 0;
-    virtual bool       get_case_sensitive (void) = 0;
-
-    virtual void       set_ten_key_type   (TenKeyType type) = 0;
-    virtual TenKeyType get_ten_key_type   (void) = 0;
+    virtual void       set_case_sensitive (bool sensitive)           = 0;
+    virtual bool       get_case_sensitive (void)                     = 0;
 };
 
 }
