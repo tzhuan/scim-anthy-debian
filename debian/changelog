@@ -17,6 +17,7 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * d/copyright: DEP5
   * Fix clean target
     Closes: #1045486
+  * Lintin-overrides for national-encoding
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 
