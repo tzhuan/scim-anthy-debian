@@ -3,9 +3,8 @@ Section: utils
 Priority: optional
 Maintainer: Rolf Leggewie <foss@rolf.leggewie.biz>
 Uploaders: Ikuya Awashiro <ikuya@oooug.jp>, Osamu Aoki <osamu@debian.org>
-Build-Depends: debhelper (>= 7.0.50~), libanthy-dev,
- scim (>= 1.4.6), libscim-dev (>= 1.4.14-2), autotools-dev, pkg-config,
- dh-autoreconf, libltdl-dev
+Build-Depends: debhelper-compat (= 13), libanthy-dev,
+ scim (>= 1.4.6), libscim-dev (>= 1.4.14-2), pkg-config, libltdl-dev
 Standards-Version: 4.1.4
 Vcs-Browser: https://salsa.debian.org/debian/scim-anthy
 Vcs-Git: https://salsa.debian.org/debian/scim-anthy.git
