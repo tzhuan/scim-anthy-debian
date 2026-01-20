@@ -3,6 +3,7 @@ scim-anthy (1.2.7-7.1) UNRELEASED; urgency=medium
   * Non-maintainer upload.
   * Fix Homepage
   * Fix watch file
+  * Maintain package in Debian team on Salsa
 
  -- Andreas Tille <tille@debian.org>  Tue, 20 Jan 2026 11:29:19 +0100
 
