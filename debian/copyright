@@ -1,33 +1,33 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: scim-anthy
-Source: https://github.com/tzhuan/scim-anthy
+Source: https://github.com/scim-im/scim-anthy
 
 Files: *
 Copyright: 2004-2007 Hiroyuki Ikezoe <poincare@ikezoe.net>
            2004-2007 Takuro Ashie <ashie@homa.ne.jp>
+           2006-2007 Takashi Nakamoto <bluedwarf@bpost.plala.or.jp>
+           2004 James Su <suzhe@tsinghua.org.cn>
+           2004 Michael Natterer <mitch@gimp.org>
+           2005 Hatuka*nezumi <nezumi@jca.apc.org>
+           2005 MORIYAMA Masayuki <msyk@mtg.biglobe.ne.jp>
+           2005 Okano, Shinchi <shinchan.okano@nifty.com>
+           2006 Tatsuki Sugiura <sugi@nemui.org>
 License: GPL-2+
 
-Files: intl/*
-Copyright: 1995-2003 Free Software Foundation, Inc.
-License: LGPL-2+
- This program is free software; you can redistribute it and/or modify it
- under the terms of the GNU Library General Public License as published
- by the Free Software Foundation; either version 2, or (at your option)
- any later version.
- .
- This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- Library General Public License for more details.
- .
- On Debian systems, the complete text of the GNU Library General Public
- License can be found in the file `/usr/share/common-licenses/LGPL-2'.
-
 Files: m4/*
-Copyright: 1995-2003 Free Software Foundation, Inc.
-License: GPL
+Copyright: 1995-2024 Free Software Foundation, Inc.
+License: FSFULLR
+ This file is free software; the Free Software Foundation gives
+ unlimited permission to copy and/or distribute it, with or without
+ modifications, as long as this notice is preserved.
+
+Files: data/diction
+Copyright: Hiroyuki Komatsu <komatsu@taiyaki.org>
+           2006-2007 Takashi Nakamoto <bluedwarf@bpost.plala.or.jp>
+Comment: Based on prime-dict (http://www.taiyaki.org/prime/).
+License: GPL-2
  On Debian systems, the complete text of the GNU General Public
- License can be found in the file `/usr/share/common-licenses/GPL'.
+ License version 2 can be found in `/usr/share/common-licenses/GPL-2'.
 
 Files: debian/*
 Copyright: 2004-2009 Ikuya Awashiro <ikuya@oooug.jp>

@@ -1,0 +1,201 @@
+Description: Declare the style files as UTF-8
+ They were converted to UTF-8 in 2016 but still said EUC-JP, so the
+ loader cut every line at its first Japanese character.
+Origin: upstream, https://github.com/scim-im/scim-anthy/commit/083854c71622088056b1bc884f08853205a4982a
+Forwarded: not-needed
+---
+diff --git a/data/101kana.sty b/data/101kana.sty
+index bb88af5..c008971 100644
+--- a/data/101kana.sty
++++ b/data/101kana.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = 101英語キーボード用かな配列
+ Version       = 0.0.0
+ 
+diff --git a/data/atok.sty b/data/atok.sty
+index 1713a10..4277bca 100644
+--- a/data/atok.sty
++++ b/data/atok.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = ATOK
+ Version       = 0.0.0
+ 
+diff --git a/data/azik.sty b/data/azik.sty
+index 198e9e5..fa8b634 100644
+--- a/data/azik.sty
++++ b/data/azik.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = AZIK
+ Version       = 0.0.0
+ 
+diff --git a/data/canna.sty b/data/canna.sty
+index f8ab4d6..2c24d80 100644
+--- a/data/canna.sty
++++ b/data/canna.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = Canna
+ Version       = 0.0.0
+ 
+diff --git a/data/msime.sty b/data/msime.sty
+index a6421f5..661e870 100644
+--- a/data/msime.sty
++++ b/data/msime.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = Microsoft IME
+ Version       = 0.0.0
+ 
+diff --git a/data/nicola-a.sty b/data/nicola-a.sty
+index c1f82bf..8937e4c 100644
+--- a/data/nicola-a.sty
++++ b/data/nicola-a.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = NICOLA A型配列
+ Version       = 0.0.0
+ 
+diff --git a/data/nicola-f.sty b/data/nicola-f.sty
+index 18e72ef..8c15aa7 100644
+--- a/data/nicola-f.sty
++++ b/data/nicola-f.sty
+@@ -19,7 +19,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = NICOLA F型配列
+ Version       = 0.0.0
+ 
+diff --git a/data/nicola-j.sty b/data/nicola-j.sty
+index 677b1e3..da529f1 100644
+--- a/data/nicola-j.sty
++++ b/data/nicola-j.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = NICOLA J型配列
+ Version       = 0.0.0
+ 
+diff --git a/data/oasys100j.sty b/data/oasys100j.sty
+index 1491532..f61680c 100644
+--- a/data/oasys100j.sty
++++ b/data/oasys100j.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = OASYS 100J互換配列
+ Version       = 0.0.0
+ 
+diff --git a/data/tron-dvorak.sty b/data/tron-dvorak.sty
+index 70df1eb..ba99a1a 100644
+--- a/data/tron-dvorak.sty
++++ b/data/tron-dvorak.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = TRON配列
+ Version       = 0.0.0
+ 
+diff --git a/data/tron-qwerty-jp.sty b/data/tron-qwerty-jp.sty
+index b536811..998fa55 100644
+--- a/data/tron-qwerty-jp.sty
++++ b/data/tron-qwerty-jp.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = TRON-QWERTY-JP配列
+ Version       = 0.0.0
+ 
+diff --git a/data/tsuki-2-203-101.sty b/data/tsuki-2-203-101.sty
+index 81c8e91..9a0542d 100644
+--- a/data/tsuki-2-203-101.sty
++++ b/data/tsuki-2-203-101.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = 月 (2-263) 101US
+ Version       = 0.0.2
+ 
+diff --git a/data/tsuki-2-203-106.sty b/data/tsuki-2-203-106.sty
+index 4078a3d..44a1965 100644
+--- a/data/tsuki-2-203-106.sty
++++ b/data/tsuki-2-203-106.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = 月 (2-263) 106JP
+ Version       = 0.0.2
+ 
+diff --git a/data/vje-delta.sty b/data/vje-delta.sty
+index d35a9f8..e0939fc 100644
+--- a/data/vje-delta.sty
++++ b/data/vje-delta.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = VJE-Delta
+ Version       = 0.0.0
+ 
+diff --git a/data/wnn.sty b/data/wnn.sty
+index a3ea6e0..7dbfd18 100644
+--- a/data/wnn.sty
++++ b/data/wnn.sty
+@@ -18,7 +18,7 @@
+ #
+ 
+ FormatVersion = 0.0.0
+-Encoding      = EUC-JP
++Encoding      = UTF-8
+ Title         = Wnn
+ Version       = 0.0.0
+ 

@@ -1,4 +1,2 @@
-commited.patch
-no-rpath.patch
-gtk3.patch
-mkinstaldirs.patch
+nicola-f.patch
+style-utf8.patch

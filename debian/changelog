@@ -1,3 +1,30 @@
+scim-anthy (1.5.0-0.1) UNRELEASED; urgency=medium
+
+  * Non-maintainer upload.
+  * New upstream release.
+    - Built against scim 1.5.0; the setup UI and helper are ported to
+      GTK 4.
+    - Builds with clang; installs no libtool archives.
+  * Drop all patches, applied upstream or obsolete.
+  * Add patches from upstream:
+    - nicola-f.patch: install the NICOLA-F style file, which the 1.4
+      branch had dropped.
+    - style-utf8.patch: declare the style files as UTF-8, so they load
+      intact again.
+  * Build-depend on libscim-dev (>= 1.5.0), libgtk-4-dev and libx11-dev
+    instead of scim and libltdl-dev, and depend on scim (>= 1.5.0),
+    whose module directory it installs into. Configure with --with-x11
+    so the helper placement cannot silently drop out.
+  * Simplify debian/rules.
+  * Drop debian/clean, which deleted the shipped translations, and the
+    unused national-encoding lintian override.
+  * Point Homepage and debian/watch to github.com/scim-im/scim-anthy.
+  * debian/copyright: point Source to GitHub, drop the removed intl/
+    directory, correct the m4/ license, add data/diction, and list the
+    remaining copyright holders from the source headers.
+
+ -- Tz-Huan Huang <tzhuan@gmail.com>  Fri, 25 Dec 2026 23:45:00 +0900
+
 scim-anthy (1.2.7-7.1) unstable; urgency=medium
 
   * Non-maintainer upload.

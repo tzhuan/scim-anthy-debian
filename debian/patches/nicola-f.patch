@@ -1,0 +1,122 @@
+Description: Install the NICOLA-F style file again
+ The 1.4/1.5 branch dropped nicola-f.sty from data/Makefile.am, so the
+ release tarball lacks it; scim-anthy 1.2.7 shipped it.
+Origin: upstream, https://github.com/scim-im/scim-anthy/commit/302c07f9cc457d1950529da367d1e3e1fa988d5c
+Forwarded: not-needed
+---
+diff --git a/data/nicola-f.sty b/data/nicola-f.sty
+new file mode 100644
+index 0000000..18e72ef
+--- /dev/null
++++ b/data/nicola-f.sty
+@@ -0,0 +1,98 @@
++#
++#  nicola-f.sty - NICOLA F type layout definition file
++#  Copyright (C) 2005 Hatuka*nezumi <nezumi@jca.apc.org>
++#  Copyright (C) 2005 MORIYAMA Masayuki <msyk@mtg.biglobe.ne.jp>
++#
++#  This program is free software; you can redistribute it and/or modify
++#  it under the terms of the GNU General Public License as published by
++#  the Free Software Foundation; either version 2, or (at your option)
++#  any later version.
++#
++#  This program is distributed in the hope that it will be useful,
++#  but WITHOUT ANY WARRANTY; without even the implied warranty of
++#  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++#  GNU General Public License for more details.
++#
++#  You should have received a copy of the GNU General Public License
++#  along with this program; if not, write to the Free Software
++#  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
++#
++
++FormatVersion = 0.0.0
++Encoding      = EUC-JP
++Title         = NICOLA F型配列
++Version       = 0.0.0
++
++[NICOLATable/FundamentalTable]
++# non modifiered keys
++1=1,？,？
++2=2,／,／
++3=3,〜,〜
++4=4,「,「
++5=5,」,」
++6=6,［,［
++7=7,］,］
++8=8,（,（
++9=9,）,）
++0=0,『,『
++-=−,』,』
++^=＾,,
++\\=￥,,
++
++q=。,ぁ,ゐ
++w=か,え,が
++e=た,り,だ
++r=こ,ゃ,ご
++t=さ,れ,ざ
++y=ら,ぱ,よ
++u=ち,ぢ,に
++i=く,ぐ,る
++o=つ,づ,ま
++p=，,ぴ,ぇ
++@=
++\[=゛,,゜
++
++a=う,を,ヴ
++s=し,あ,じ
++d=て,な,で
++f=け,ゅ,げ
++g=せ,も,ぜ
++h=は,ば,み
++j=と,ど,お
++k=き,ぎ,の
++l=い,ぽ,ょ
++;=ん,,っ
++:=、,,
++\]=
++
++z=．,ぅ,ゑ
++x=ひ,ー,び
++c=す,ろ,ず
++v=ふ,や,ぶ
++b=へ,ぃ,べ
++n=め,ぷ,ぬ
++m=そ,ぞ,ゆ
++,=ね,ぺ,む
++.=ほ,ぼ,わ
++/=・,ゎ,ぉ
++
++# shift modifiered keys
++!=！
++"=”
++\#=＃
++$=＄
++%=％
++&=＆
++'=’
++(=（
++)=）
++
++\==＝
++~=￣
++|=｜
++
++H=ぱ
++X=ぴ
++V=ぷ
++B=ぺ
++>=ぽ
+diff --git a/data/Makefile.am b/data/Makefile.am
+index 73a3088..5a8df69 100644
+--- a/data/Makefile.am
++++ b/data/Makefile.am
+@@ -37,6 +37,7 @@ style_DATA		= atok.sty \
+ 			  azik.sty \
+ 			  101kana.sty \
+ 			  nicola-a.sty \
++			  nicola-f.sty \
+ 			  nicola-j.sty \
+ 			  oasys100j.sty \
+ 			  tron-dvorak.sty \

@@ -1,6 +1,5 @@
 Version: 5
 
-Source: https://github.com/tzhuan/scim-anthy
-Matching-Pattern: refs/tags/RELEASE_(\d[_\d]+)
-Uversion-Mangle: s/_/./g
-Mode: git
+Template: Github
+Owner: scim-im
+Project: scim-anthy
