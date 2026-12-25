@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 /*
  * The original code is gimpfgbgeditor.c in GIMP-2.3.2.
@@ -24,22 +24,13 @@
   #include <config.h>
 #endif
 
-#include <string.h>
-
 #include "scim_anthy_color_button.h"
 #include "scim_anthy_intl.h"
 
-
 enum
 {
-  PROP_0,
-  PROP_ACTIVE_COLOR
-};
-
-enum
-{
-  COLOR_CHANGED,
-  LAST_SIGNAL
+    COLOR_CHANGED,
+    LAST_SIGNAL
 };
 
 typedef enum
@@ -51,189 +42,59 @@ typedef enum
     DEFAULT_AREA
 } FgBgTarget;
 
+static guint button_signals[LAST_SIGNAL] = { 0 };
 
-#define WIDGET_WIDTH 32
-#define WIDGET_HEIGHT 32
+G_DEFINE_TYPE (ScimAnthyColorButton, scim_anthy_color_button, GTK_TYPE_DRAWING_AREA)
 
-static void     scim_anthy_color_button_class_init     (ScimAnthyColorButtonClass *klass);
-static void     scim_anthy_color_button_init           (ScimAnthyColorButton      *object);
-
-static void     scim_anthy_color_button_destroy        (GtkObject      *object);
-static gboolean scim_anthy_color_button_expose         (GtkWidget      *widget,
-							GdkEventExpose *eevent);
-static gboolean scim_anthy_color_button_button_press   (GtkWidget      *widget,
-							GdkEventButton *bevent);
-static gboolean scim_anthy_color_button_button_release (GtkWidget      *widget,
-							GdkEventButton *bevent);
-
-
-static guint  button_signals[LAST_SIGNAL] = { 0 };
-
-static GtkDrawingAreaClass *parent_class = NULL;
-
-GType
-scim_anthy_color_button_get_type (void)
+static void
+scim_anthy_color_button_draw_rect (cairo_t       *cr,
+                             GtkWidget     *widget,
+                             gint           x,
+                             gint           y,
+                             gint           width,
+                             gint           height,
+                             const GdkRGBA *color)
 {
-    static GType type = 0;
+    GdkRGBA frame;
 
-    if (!type) {
-        static const GTypeInfo info = {
-            sizeof (ScimAnthyColorButtonClass),
-            NULL,           /* base_init */
-            NULL,           /* base_finalize */
-            (GClassInitFunc) scim_anthy_color_button_class_init,
-            NULL,           /* class_finalize */
-            NULL,           /* class_data */
-            sizeof (ScimAnthyColorButton),
-            0,              /* n_preallocs */
-            (GInstanceInitFunc) scim_anthy_color_button_init,
-        };
+    gdk_cairo_set_source_rgba (cr, color);
+    cairo_rectangle (cr, x, y, width, height);
+    cairo_fill (cr);
 
-        type = g_type_register_static (GTK_TYPE_DRAWING_AREA,
-                                       "ScimAnthyColorButton",
-                                       &info, (GTypeFlags) 0);
-    }
-
-    return type;
+    /* a thin frame in the theme's foreground color */
+    gtk_widget_get_color (widget, &frame);
+    frame.alpha *= 0.6;
+    gdk_cairo_set_source_rgba (cr, &frame);
+    cairo_set_line_width (cr, 1.0);
+    cairo_rectangle (cr, x + 0.5, y + 0.5, width - 1, height - 1);
+    cairo_stroke (cr);
 }
 
 static void
-scim_anthy_color_button_class_init (ScimAnthyColorButtonClass *klass)
+scim_anthy_color_button_draw (GtkDrawingArea *area,
+                        cairo_t        *cr,
+                        int             width,
+                        int             height,
+                        gpointer        user_data)
 {
-    GtkObjectClass *gtk_object_class = GTK_OBJECT_CLASS (klass);
-    GtkWidgetClass *widget_class     = GTK_WIDGET_CLASS (klass);
-  
-    parent_class = (GtkDrawingAreaClass *) g_type_class_peek_parent (klass);
-  
-    button_signals[COLOR_CHANGED] =
-      g_signal_new ("color-changed",
-  		  G_TYPE_FROM_CLASS (klass),
-  		  G_SIGNAL_RUN_FIRST,
-  		  G_STRUCT_OFFSET (ScimAnthyColorButtonClass, color_changed),
-  		  NULL, NULL,
-  		  g_cclosure_marshal_VOID__VOID,
-  		  G_TYPE_NONE, 0);
-  
-    gtk_object_class->destroy          = scim_anthy_color_button_destroy;
-  
-    widget_class->expose_event         = scim_anthy_color_button_expose;
-    widget_class->button_press_event   = scim_anthy_color_button_button_press;
-    widget_class->button_release_event = scim_anthy_color_button_button_release;
-}
+    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (area);
+    gint swap_w = 0, swap_h = 0;
+    gint rect_w, rect_h;
 
-static void
-scim_anthy_color_button_init (ScimAnthyColorButton *object)
-{
-    /*set default color */ 
-    gdk_color_parse ("#000000", &object->fg_color);
-    gdk_color_parse ("#ffffff", &object->bg_color);
-
-    gtk_widget_add_events (GTK_WIDGET (object),
-                    GDK_BUTTON_PRESS_MASK |
-                    GDK_BUTTON_RELEASE_MASK);
-}
-
-
-static void
-scim_anthy_color_button_destroy (GtkObject *object)
-{
-    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (object);
-
-    if (button->render_buf) {
-        g_free (button->render_buf);
-        button->render_buf = NULL;
-        button->render_buf_size = 0;
-    }
-
-    if (button->swap_icon) {
-        g_object_unref (button->swap_icon);
-        button->swap_icon = NULL;
-    }
-
-    GTK_OBJECT_CLASS (parent_class)->destroy (object);
-}
-
-static void
-scim_anthy_color_button_draw_rect (ScimAnthyColorButton *button,
-                             GdkDrawable    *drawable,
-                             GdkGC          *gc,
-                             gint            x,
-                             gint            y,
-                             gint            width,
-                             gint            height,
-                             GdkColor        *color)
-{
-    gint    rowstride;
-    guchar  r, g, b;
-    gint    xx, yy;
-    guchar *bp;
-  
-    g_return_if_fail (width > 0 && height > 0);
-  
-    r = (color->red >> 8);
-    g = (color->green >> 8);
-    b = (color->blue >> 8);
-  
-    rowstride = 3 * ((width + 3) & -4);
-  
-    if (! button->render_buf || button->render_buf_size < height * rowstride) {
-        button->render_buf_size = rowstride * height;
-  
-        g_free (button->render_buf);
-        button->render_buf = (guchar *) g_malloc (button->render_buf_size);
-    }
-  
-    bp = button->render_buf;
-    for (xx = 0; xx < width; xx++) {
-        *bp++ = r;
-        *bp++ = g;
-        *bp++ = b;
-    }
-  
-    bp = button->render_buf;
-  
-    for (yy = 1; yy < height; yy++) {
-        bp += rowstride;
-        memcpy (bp, button->render_buf, rowstride);
-    }
-  
-    gdk_draw_rgb_image (drawable, gc, x, y, width, height,
-                        GDK_RGB_DITHER_MAX,
-                        button->render_buf,
-                        rowstride);
-}
-
-static gboolean
-scim_anthy_color_button_expose (GtkWidget      *widget,
-                          GdkEventExpose *eevent)
-{
-    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (widget);
-    gint            width, height;
-    gint            swap_w = 0, swap_h = 0;
-    gint            rect_w, rect_h;
-  
-    if (!GTK_WIDGET_DRAWABLE (widget))
-        return FALSE;
-  
-    width  = widget->allocation.width;
-    height = widget->allocation.height;
-  
-    /*  draw the swap colors pixbuf  */
+    /*  draw the swap colors icon  */
     if (!button->swap_icon) {
-        button->swap_icon
-	  = gdk_pixbuf_new_from_file (SCIM_ICONDIR"/scim-anthy-swap-colors.png",
-				      NULL);
+        button->swap_icon = cairo_image_surface_create_from_png (
+            SCIM_ICONDIR "/scim-anthy-swap-colors.png");
     }
 
-    if (button->swap_icon) {
-      swap_w = gdk_pixbuf_get_width  (button->swap_icon);
-      swap_h = gdk_pixbuf_get_height (button->swap_icon);
-    }  
+    if (cairo_surface_status (button->swap_icon) == CAIRO_STATUS_SUCCESS) {
+        swap_w = cairo_image_surface_get_width  (button->swap_icon);
+        swap_h = cairo_image_surface_get_height (button->swap_icon);
+    }
 
-    if (swap_w < width / 2 && swap_h < height / 2) {
-        gdk_draw_pixbuf (widget->window, NULL, button->swap_icon,
-                         0, 0, width - swap_w, 0, swap_w, swap_h,
-                         GDK_RGB_DITHER_NORMAL, 0, 0);
+    if (swap_w > 0 && swap_w < width / 2 && swap_h < height / 2) {
+        cairo_set_source_surface (cr, button->swap_icon, width - swap_w, 0);
+        cairo_paint (cr);
     } else {
         swap_w = swap_h = 0;
     }
@@ -248,52 +109,28 @@ scim_anthy_color_button_expose (GtkWidget      *widget,
 
     button->rect_width  = rect_w;
     button->rect_height = rect_h;
-  
-  
-    /*  draw the background area  */
-    scim_anthy_color_button_draw_rect (button,
-                                 widget->window,
-                                 widget->style->fg_gc[0],
-                                 (width - rect_w),
-                                 (height - rect_h),
-                                 rect_w, rect_h,
-                                 &button->bg_color);
-  
-    gtk_paint_shadow (widget->style, widget->window, GTK_STATE_NORMAL,
-                      GTK_SHADOW_IN,
-                      NULL, widget, NULL,
-                      (width - rect_w),
-                      (height - rect_h),
-                      rect_w, rect_h);
-  
-  
-    /*  draw the foreground area  */
-    scim_anthy_color_button_draw_rect (button,
-                                 widget->window,
-                                 widget->style->fg_gc[0],
-                                 0, 0,
-                                 rect_w, rect_h,
-                                 &button->fg_color);
-    
-    gtk_paint_shadow (widget->style, widget->window, GTK_STATE_NORMAL,
-                      GTK_SHADOW_IN,
-                      NULL, widget, NULL,
-                      0, 0,
-                      rect_w, rect_h);
-  
-    return TRUE;
+
+    if (rect_w <= 0 || rect_h <= 0)
+        return;
+
+    /*  draw the background area, then the foreground area over it  */
+    scim_anthy_color_button_draw_rect (cr, GTK_WIDGET (area),
+                                 width - rect_w, height - rect_h,
+                                 rect_w, rect_h, &button->bg_color);
+    scim_anthy_color_button_draw_rect (cr, GTK_WIDGET (area),
+                                 0, 0, rect_w, rect_h, &button->fg_color);
 }
 
 static FgBgTarget
 scim_anthy_color_button_target (ScimAnthyColorButton *button,
-                          gint            x,
-                          gint            y)
+                          gint                    x,
+                          gint                    y)
 {
-    gint width  = GTK_WIDGET (button)->allocation.width;
-    gint height = GTK_WIDGET (button)->allocation.height;
+    gint width  = gtk_widget_get_width  (GTK_WIDGET (button));
+    gint height = gtk_widget_get_height (GTK_WIDGET (button));
     gint rect_w = button->rect_width;
     gint rect_h = button->rect_height;
-  
+
     if (x > 0 && x < rect_w && y > 0 && y < rect_h)
         return FOREGROUND_AREA;
     else if (x > (width - rect_w)  && x < width  &&
@@ -305,127 +142,145 @@ scim_anthy_color_button_target (ScimAnthyColorButton *button,
     else if (x > rect_w && x < width &&
              y > 0      && y < (height - rect_h))
         return SWAP_AREA;
-  
+
     return INVALID_AREA;
+}
+
+struct ColorDialogData
+{
+    ScimAnthyColorButton *button;
+    gboolean                fg;
+};
+
+static void
+scim_anthy_color_button_color_chosen (GObject      *source,
+                                GAsyncResult *result,
+                                gpointer      user_data)
+{
+    ColorDialogData *data = static_cast<ColorDialogData *> (user_data);
+    GdkRGBA *color = gtk_color_dialog_choose_rgba_finish (
+        GTK_COLOR_DIALOG (source), result, NULL);
+
+    if (color) {
+        if (data->fg)
+            data->button->fg_color = *color;
+        else
+            data->button->bg_color = *color;
+        gdk_rgba_free (color);
+
+        g_signal_emit (data->button, button_signals[COLOR_CHANGED], 0);
+        gtk_widget_queue_draw (GTK_WIDGET (data->button));
+    }
+
+    g_object_unref (data->button);
+    g_free (data);
 }
 
 static void
 scim_anthy_color_button_open_color_dialog (ScimAnthyColorButton *button, gboolean fg)
 {
-    GtkWidget *dialog;
-    const gchar *title;
-    GdkColor *color;
-    gint result;
-  
-    title = fg ? _("Foreground color") : _("Background color");
-    color = fg ? &button->fg_color : &button->bg_color;
-    
-    dialog = gtk_color_selection_dialog_new (title);
+    GtkColorDialog *dialog = gtk_color_dialog_new ();
+    GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (button));
+    ColorDialogData *data = g_new0 (ColorDialogData, 1);
 
-    gtk_color_selection_set_current_color (GTK_COLOR_SELECTION (GTK_COLOR_SELECTION_DIALOG (dialog)->colorsel),
-                                           color);
-    gtk_widget_show (dialog);
+    data->button = SCIM_ANTHY_COLOR_BUTTON (g_object_ref (button));
+    data->fg = fg;
 
-    result = gtk_dialog_run (GTK_DIALOG (dialog));
-
-    switch (result) {
-        case GTK_RESPONSE_OK:
-            gtk_color_selection_get_current_color (GTK_COLOR_SELECTION (GTK_COLOR_SELECTION_DIALOG (dialog)->colorsel),
-                                                   color);
-            g_signal_emit (button, button_signals[COLOR_CHANGED], 0);
-            break;
-        default:
-            break;
-    } 
-
-    gtk_widget_destroy (dialog);
-    gtk_widget_queue_draw (GTK_WIDGET (button));
+    gtk_color_dialog_set_title (dialog,
+                                fg ? _("Foreground color") : _("Background color"));
+    gtk_color_dialog_set_with_alpha (dialog, FALSE);
+    gtk_color_dialog_choose_rgba (dialog,
+                                  (root && GTK_IS_WINDOW (root)) ? GTK_WINDOW (root) : NULL,
+                                  fg ? &button->fg_color : &button->bg_color,
+                                  NULL, scim_anthy_color_button_color_chosen, data);
+    g_object_unref (dialog);
 }
 
 static void
 scim_anthy_color_button_swap_color (ScimAnthyColorButton *button)
 {
-    GdkColor tmp;
-    tmp.red   = button->fg_color.red;
-    tmp.green = button->fg_color.green;
-    tmp.blue  = button->fg_color.blue;
+    GdkRGBA tmp = button->fg_color;
+    button->fg_color = button->bg_color;
+    button->bg_color = tmp;
 
-    button->fg_color.red   = button->bg_color.red;
-    button->fg_color.green = button->bg_color.green;
-    button->fg_color.blue  = button->bg_color.blue;
-
-    button->bg_color.red   = tmp.red;
-    button->bg_color.green = tmp.green;
-    button->bg_color.blue  = tmp.blue;
     g_signal_emit (button, button_signals[COLOR_CHANGED], 0);
+    gtk_widget_queue_draw (GTK_WIDGET (button));
 }
 
-static gboolean
-scim_anthy_color_button_button_press (GtkWidget      *widget,
-                                GdkEventButton *bevent)
+static void
+scim_anthy_color_button_pressed (GtkGestureClick *gesture,
+                           int              n_press,
+                           double           x,
+                           double           y,
+                           gpointer         user_data)
 {
-    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (widget);
-    if (bevent->button == 1 && bevent->type == GDK_BUTTON_PRESS) {
-        FgBgTarget target = scim_anthy_color_button_target (button,
-                                                      (gint) bevent->x, (gint) bevent->y);
-  
-        button->click_target = INVALID_AREA;
-  
-        switch (target) {
-            case FOREGROUND_AREA:
-              button->click_target = FOREGROUND_AREA;
-              scim_anthy_color_button_open_color_dialog (button, TRUE);
-              break;
-    
-            case BACKGROUND_AREA:
-              button->click_target = BACKGROUND_AREA;
-              scim_anthy_color_button_open_color_dialog (button, FALSE);
-              break;
-  
-            case SWAP_AREA:
-              scim_anthy_color_button_swap_color (button);
-              gtk_widget_queue_draw (GTK_WIDGET (button));
-              break;
-    
-            case DEFAULT_AREA:
-              break;
-    
-            default:
-              break;
-          }
-      }
-  
-    return FALSE;
-}
+    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (user_data);
 
-static gboolean
-scim_anthy_color_button_button_release (GtkWidget      *widget,
-                                  GdkEventButton *bevent)
-{
-    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (widget);
-  
-    if (bevent->button == 1) {
-        FgBgTarget target = scim_anthy_color_button_target (button,
-                                                      (gint) bevent->x, (gint) bevent->y);
-  
-        if (target == button->click_target) {
-            switch (target)
-              {
-              case FOREGROUND_AREA:
-                break;
-  
-              case BACKGROUND_AREA:
-                break;
-  
-              default:
-                break;
-              }
-        }
-  
-        button->click_target = INVALID_AREA;
+    if (n_press != 1)
+        return;
+
+    switch (scim_anthy_color_button_target (button, (gint) x, (gint) y)) {
+        case FOREGROUND_AREA:
+            scim_anthy_color_button_open_color_dialog (button, TRUE);
+            break;
+        case BACKGROUND_AREA:
+            scim_anthy_color_button_open_color_dialog (button, FALSE);
+            break;
+        case SWAP_AREA:
+            scim_anthy_color_button_swap_color (button);
+            break;
+        default:
+            break;
     }
-  
-    return FALSE;
+}
+
+static void
+scim_anthy_color_button_dispose (GObject *object)
+{
+    ScimAnthyColorButton *button = SCIM_ANTHY_COLOR_BUTTON (object);
+
+    if (button->swap_icon) {
+        cairo_surface_destroy (button->swap_icon);
+        button->swap_icon = NULL;
+    }
+
+    G_OBJECT_CLASS (scim_anthy_color_button_parent_class)->dispose (object);
+}
+
+static void
+scim_anthy_color_button_class_init (ScimAnthyColorButtonClass *klass)
+{
+    GObjectClass *object_class = G_OBJECT_CLASS (klass);
+
+    object_class->dispose = scim_anthy_color_button_dispose;
+
+    button_signals[COLOR_CHANGED] =
+        g_signal_new ("color-changed",
+                      G_TYPE_FROM_CLASS (klass),
+                      G_SIGNAL_RUN_FIRST,
+                      G_STRUCT_OFFSET (ScimAnthyColorButtonClass, color_changed),
+                      NULL, NULL,
+                      g_cclosure_marshal_VOID__VOID,
+                      G_TYPE_NONE, 0);
+}
+
+static void
+scim_anthy_color_button_init (ScimAnthyColorButton *button)
+{
+    GtkGesture *click;
+
+    /* set default color */
+    gdk_rgba_parse (&button->fg_color, "#000000");
+    gdk_rgba_parse (&button->bg_color, "#ffffff");
+
+    gtk_drawing_area_set_draw_func (GTK_DRAWING_AREA (button),
+                                    scim_anthy_color_button_draw, NULL, NULL);
+
+    click = gtk_gesture_click_new ();
+    gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (click), GDK_BUTTON_PRIMARY);
+    g_signal_connect (click, "pressed",
+                      G_CALLBACK (scim_anthy_color_button_pressed), button);
+    gtk_widget_add_controller (GTK_WIDGET (button), GTK_EVENT_CONTROLLER (click));
 }
 
 
@@ -434,8 +289,7 @@ scim_anthy_color_button_button_release (GtkWidget      *widget,
 GtkWidget *
 scim_anthy_color_button_new (void)
 {
-    return GTK_WIDGET(g_object_new (SCIM_ANTHY_TYPE_COLOR_BUTTON,
-                                    NULL));
+    return GTK_WIDGET (g_object_new (SCIM_ANTHY_TYPE_COLOR_BUTTON, NULL));
 }
 
 gboolean
@@ -446,36 +300,30 @@ scim_anthy_color_button_get_colors (ScimAnthyColorButton *button,
     gchar fg_color_str[8], bg_color_str[8];
 
     g_snprintf (fg_color_str, G_N_ELEMENTS (fg_color_str),
-                "#%02X%02X%02X", 
-                ((button->fg_color.red)>>8),
-                ((button->fg_color.green)>>8),
-                ((button->fg_color.blue)>>8));
+                "#%02X%02X%02X",
+                static_cast<unsigned int> (255 * button->fg_color.red   + 0.5),
+                static_cast<unsigned int> (255 * button->fg_color.green + 0.5),
+                static_cast<unsigned int> (255 * button->fg_color.blue  + 0.5));
     g_snprintf (bg_color_str, G_N_ELEMENTS (bg_color_str),
-                "#%02X%02X%02X", 
-                ((button->bg_color.red)>>8),
-                ((button->bg_color.green)>>8),
-                ((button->bg_color.blue)>>8));
-    *fg_value = String (fg_color_str); 
-    *bg_value = String (bg_color_str); 
+                "#%02X%02X%02X",
+                static_cast<unsigned int> (255 * button->bg_color.red   + 0.5),
+                static_cast<unsigned int> (255 * button->bg_color.green + 0.5),
+                static_cast<unsigned int> (255 * button->bg_color.blue  + 0.5));
+
+    *fg_value = String (fg_color_str);
+    *bg_value = String (bg_color_str);
 
     return TRUE;
 }
 
 gboolean
 scim_anthy_color_button_set_colors (ScimAnthyColorButton *button,
-				    const String &fg_value,
-				    const String &bg_value)
+                              const String &fg_value,
+                              const String &bg_value)
 {
-    GdkColor fg_color, bg_color;
-    gdk_color_parse (fg_value.c_str (), &fg_color);
-    gdk_color_parse (bg_value.c_str (), &bg_color);
-    button->fg_color.red   = fg_color.red;
-    button->fg_color.green = fg_color.green;
-    button->fg_color.blue  = fg_color.blue;
-
-    button->bg_color.red   = bg_color.red;
-    button->bg_color.green = bg_color.green;
-    button->bg_color.blue  = bg_color.blue;
+    gdk_rgba_parse (&button->fg_color, fg_value.c_str ());
+    gdk_rgba_parse (&button->bg_color, bg_value.c_str ());
+    gtk_widget_queue_draw (GTK_WIDGET (button));
 
     return TRUE;
 }

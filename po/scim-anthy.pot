@@ -1,128 +1,151 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR Takuro Ashie <ashie@homa.ne.jp>
-# This file is distributed under the same license as the PACKAGE package.
+# This file is distributed under the same license as the scim-anthy package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PACKAGE VERSION\n"
-"Report-Msgid-Bugs-To: ashie@homa.ne.jp\n"
-"POT-Creation-Date: 2009-01-15 12:04+0900\n"
+"Project-Id-Version: scim-anthy 1.5.0\n"
+"Report-Msgid-Bugs-To: https://github.com/scim-im/scim-anthy/issues\n"
+"POT-Creation-Date: 2026-12-25 15:45+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/scim_anthy_imengine.cpp:488
+#: src/scim_anthy_imengine.cpp:498
 #, c-format
 msgid "Candidates (%d/%d)"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:565
+#: src/scim_anthy_imengine.cpp:610 src/scim_anthy_imengine.cpp:799
 msgid "Input mode"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:569 src/scim_anthy_setup.cpp:203
+#: src/scim_anthy_imengine.cpp:614 src/scim_anthy_imengine.cpp:803
+#: src/scim_anthy_setup.cpp:207
 msgid "Hiragana"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:573 src/scim_anthy_setup.cpp:204
+#: src/scim_anthy_imengine.cpp:618 src/scim_anthy_imengine.cpp:807
+#: src/scim_anthy_setup.cpp:208
 msgid "Katakana"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:577 src/scim_anthy_imengine.cpp:578
-#: src/scim_anthy_setup.cpp:205
+#: src/scim_anthy_imengine.cpp:622 src/scim_anthy_imengine.cpp:623
+#: src/scim_anthy_imengine.cpp:811 src/scim_anthy_imengine.cpp:812
+#: src/scim_anthy_setup.cpp:209
 msgid "Half width katakana"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:582 src/scim_anthy_setup.cpp:206
+#: src/scim_anthy_imengine.cpp:627 src/scim_anthy_imengine.cpp:816
+#: src/scim_anthy_setup.cpp:210
 msgid "Latin"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:582
+#: src/scim_anthy_imengine.cpp:627 src/scim_anthy_imengine.cpp:816
 msgid "Direct input"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:586 src/scim_anthy_setup.cpp:207
+#: src/scim_anthy_imengine.cpp:631 src/scim_anthy_imengine.cpp:820
+#: src/scim_anthy_setup.cpp:211
 msgid "Wide latin"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:592
+#: src/scim_anthy_imengine.cpp:637 src/scim_anthy_imengine.cpp:825
 msgid "Typing method"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:596
+#: src/scim_anthy_imengine.cpp:641 src/scim_anthy_imengine.cpp:829
 msgid "Romaji"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:600
+#: src/scim_anthy_imengine.cpp:645 src/scim_anthy_imengine.cpp:833
 msgid "Kana"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:604
+#: src/scim_anthy_imengine.cpp:649 src/scim_anthy_imengine.cpp:837
 msgid "Thumb shift"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:611
-msgid "Conversion mode"
+#: src/scim_anthy_imengine.cpp:656 src/scim_anthy_imengine.cpp:842
+#: src/scim_anthy_imengine.cpp:843
+msgid "Conversion method"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:615 src/scim_anthy_imengine.cpp:616
-#: src/scim_anthy_setup.cpp:221
+#: src/scim_anthy_imengine.cpp:660 src/scim_anthy_imengine.cpp:661
+#: src/scim_anthy_imengine.cpp:847 src/scim_anthy_imengine.cpp:848
+#: src/scim_anthy_setup.cpp:225
 msgid "Multi segment"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:620 src/scim_anthy_imengine.cpp:621
-#: src/scim_anthy_setup.cpp:222
+#: src/scim_anthy_imengine.cpp:665 src/scim_anthy_imengine.cpp:666
+#: src/scim_anthy_imengine.cpp:852 src/scim_anthy_imengine.cpp:853
+#: src/scim_anthy_setup.cpp:226
 msgid "Single segment"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:625 src/scim_anthy_imengine.cpp:627
-#: src/scim_anthy_setup.cpp:223
+#: src/scim_anthy_imengine.cpp:670 src/scim_anthy_imengine.cpp:672
+#: src/scim_anthy_imengine.cpp:857 src/scim_anthy_imengine.cpp:859
+#: src/scim_anthy_setup.cpp:227
 msgid "Convert as you type (Multi segment)"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:631 src/scim_anthy_imengine.cpp:633
-#: src/scim_anthy_setup.cpp:224
+#: src/scim_anthy_imengine.cpp:676 src/scim_anthy_imengine.cpp:678
+#: src/scim_anthy_imengine.cpp:863 src/scim_anthy_imengine.cpp:865
+#: src/scim_anthy_setup.cpp:228
 msgid "Convert as you type (Single segment)"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:640
+#: src/scim_anthy_imengine.cpp:685 src/scim_anthy_imengine.cpp:870
+#: src/scim_anthy_imengine.cpp:871
 msgid "Period style"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:669
+#: src/scim_anthy_imengine.cpp:714 src/scim_anthy_imengine.cpp:895
+#: src/scim_anthy_imengine.cpp:897
 msgid "Symbol style"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:717
+#: src/scim_anthy_imengine.cpp:762 src/scim_anthy_imengine.cpp:944
 msgid "Dictionary menu"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:722
+#: src/scim_anthy_imengine.cpp:767 src/scim_anthy_imengine.cpp:948
 msgid "Edit the dictionary"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:724
+#: src/scim_anthy_imengine.cpp:769 src/scim_anthy_imengine.cpp:950
 msgid "Launch the dictionary administration tool."
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:730 src/scim_anthy_prefs.cpp:1205
+#: src/scim_anthy_imengine.cpp:775 src/scim_anthy_imengine.cpp:954
+#: src/scim_anthy_prefs.cpp:1242
 msgid "Add a word"
 msgstr ""
 
-#: src/scim_anthy_imengine.cpp:732
+#: src/scim_anthy_imengine.cpp:777
 msgid "Add a word to the dictionary."
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:195
+#: src/scim_anthy_imengine.cpp:942 src/scim_anthy_setup.cpp:1530
+msgid "Dictionary"
+msgstr ""
+
+#: src/scim_anthy_imengine.cpp:956
+msgid "Add a word to the dictorinay."
+msgstr ""
+
+#: src/scim_anthy_factory.cpp:190
 msgid ""
 "Authors of scim-anthy:\n"
 "  Copyright (C) 2004,2005 Takuro Ashie <ashie@homa.ne.jp>\n"
 "  Copyright (C) 2004,2005 Hiroyuki Ikezoe <poincare@ikezoe.net>\n"
+"  Copyright (C) 2006,2007 Takashi Nakamoto <bluedwarf@bpost.plala.or.jp>\n"
 "  \n"
 "Authors of Anthy:\n"
 "  Copyright (C) 2000-2005 Yusuke TABATA <yusuke@w5.dion.ne.jp>\n"
@@ -130,12 +153,12 @@ msgid ""
 "  You can find out all credits of Anthy from AUTHORS file in Anthy package.\n"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:211
+#: src/scim_anthy_factory.cpp:207
 msgid ""
 "Art work:\n"
 "  SHIMODA Hiroshi <piro@p.club.ne.jp>\n"
 "\n"
-"Translation:\n"
+"Translate:\n"
 "  Gerrit Sangel <z0idberg@gmx.de>\n"
 "Special thanks:\n"
 "  UTUMI Hirosi <utuhiro78@yahoo.co.jp>\n"
@@ -152,13 +175,13 @@ msgid ""
 "  Takashi Nakamoto <bluedwarf@bpost.plala.or.jp>"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:236
+#: src/scim_anthy_factory.cpp:232
 msgid ""
 "Basic operation:\n"
 "  \n"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:240
+#: src/scim_anthy_factory.cpp:236
 msgid ""
 "1. Switch input mode:\n"
 "  You can switch on/off Japanese input mode by pressing Zenkaku_Hankaku key\n"
@@ -167,7 +190,7 @@ msgid ""
 "  \n"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:247
+#: src/scim_anthy_factory.cpp:243
 msgid ""
 "2. Input Japanese hiragana and katakana:\n"
 "  You can input Japanese hiragana and katakana by inputting romaji.\n"
@@ -178,7 +201,7 @@ msgid ""
 "  \n"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:256
+#: src/scim_anthy_factory.cpp:252
 msgid ""
 "3. Convert hiragana or katakana to Japanese kanji\n"
 "  After inputting hiragana or katakana, you can convert it to Japanese\n"
@@ -192,179 +215,191 @@ msgid ""
 "  \n"
 msgstr ""
 
-#: src/scim_anthy_factory.cpp:268
+#: src/scim_anthy_factory.cpp:264
 msgid ""
 "4. Other key bindings:\n"
 "  You can find out all key bindings definition of scim-anthy from \"Anthy\"\n"
 "  section on setup window of SCIM or SKIM.\n"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:119
+#: src/scim_anthy_setup.cpp:123
 msgid "Anthy"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:124
+#: src/scim_anthy_setup.cpp:128
 msgid "An Anthy IMEngine Module."
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:184
+#: src/scim_anthy_setup.cpp:187
 msgid "Mode keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:185
+#: src/scim_anthy_setup.cpp:188
 msgid "Edit keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:186
+#: src/scim_anthy_setup.cpp:189
 msgid "Caret keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:187
+#: src/scim_anthy_setup.cpp:190
 msgid "Segments keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:188
+#: src/scim_anthy_setup.cpp:191
 msgid "Candidates keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:189
+#: src/scim_anthy_setup.cpp:192
 msgid "Direct select keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:190
+#: src/scim_anthy_setup.cpp:193
 msgid "Convert keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:191
+#: src/scim_anthy_setup.cpp:194
 msgid "Dictionary keys"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:213
+#: src/scim_anthy_setup.cpp:217
 msgid "Romaji typing method"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:214
+#: src/scim_anthy_setup.cpp:218
 msgid "Kana typing method"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:215
+#: src/scim_anthy_setup.cpp:219
 msgid "Thumb shift typing method"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:248 src/scim_anthy_setup.cpp:256
+#: src/scim_anthy_setup.cpp:252 src/scim_anthy_setup.cpp:260
 msgid "Follow input mode"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:249 src/scim_anthy_setup.cpp:257
+#: src/scim_anthy_setup.cpp:253 src/scim_anthy_setup.cpp:261
 msgid "Wide"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:250 src/scim_anthy_setup.cpp:258
+#: src/scim_anthy_setup.cpp:254 src/scim_anthy_setup.cpp:262
 msgid "Half"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:264 src/scim_anthy_prefs.cpp:740
+#: src/scim_anthy_setup.cpp:268 src/scim_anthy_prefs.cpp:777
 msgid "Do nothing"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:265
+#: src/scim_anthy_setup.cpp:269
 msgid "Start conversion"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:266 src/scim_anthy_setup.cpp:272
-#: src/scim_anthy_prefs.cpp:680
+#: src/scim_anthy_setup.cpp:270 src/scim_anthy_setup.cpp:277
+#: src/scim_anthy_prefs.cpp:717
 msgid "Commit"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:273
+#: src/scim_anthy_setup.cpp:278
 msgid "Clear"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:279
+#: src/scim_anthy_setup.cpp:285
 msgid "UTF-8"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:280
+#: src/scim_anthy_setup.cpp:286
 msgid "EUC-JP"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:281
+#: src/scim_anthy_setup.cpp:287
 msgid "EUC-JP-MS"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:287
+#: src/scim_anthy_setup.cpp:293
 msgid "No decoration"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:288
+#: src/scim_anthy_setup.cpp:294
 msgid "Underline"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:289
+#: src/scim_anthy_setup.cpp:295
 msgid "Reverse"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:290
+#: src/scim_anthy_setup.cpp:296
 msgid "Highlight"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:291
+#: src/scim_anthy_setup.cpp:297
 msgid "String color"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:292
+#: src/scim_anthy_setup.cpp:298
 msgid "BG color"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:293
+#: src/scim_anthy_setup.cpp:299
 msgid "Both color"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:805
+#: src/scim_anthy_setup.cpp:883
+msgid "<b>Default Modes</b>"
+msgstr ""
+
+#: src/scim_anthy_setup.cpp:920
+msgid "<b>Input Prediction</b>"
+msgstr ""
+
+#: src/scim_anthy_setup.cpp:996
 msgid "_Group:"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:826
+#: src/scim_anthy_setup.cpp:1011
+msgid "All"
+msgstr ""
+
+#: src/scim_anthy_setup.cpp:1021
 msgid "Search by key"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:830
-msgid "all"
+#: src/scim_anthy_setup.cpp:1047
+msgid "_Key bindings:"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:873
+#: src/scim_anthy_setup.cpp:1079
 msgid "Feature"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:882 src/scim_anthy_setup.cpp:1289
-msgid "Key bindings"
+#: src/scim_anthy_setup.cpp:1088 src/scim_anthy_setup.cpp:1510
+msgid "Key Bindings"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:890
+#: src/scim_anthy_setup.cpp:1096
 msgid "Description"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:914
+#: src/scim_anthy_setup.cpp:1120
 msgid "Key bindings _theme:"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:928
+#: src/scim_anthy_setup.cpp:1136
 msgid "_Choose keys..."
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:955
-msgid "<b>Enable/Disable learning</b>"
+#: src/scim_anthy_setup.cpp:1167
+msgid "<b>Enable/Disable Learning</b>"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:982
-msgid "<b>Key preferences to commit with reversing learning preference</b>"
+#: src/scim_anthy_setup.cpp:1190
+msgid "<b>Key Preferences to Commit with Reversing Learning Preference</b>"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1056 src/scim_anthy_setup.cpp:1070
+#: src/scim_anthy_setup.cpp:1238 src/scim_anthy_setup.cpp:1253
 msgid "_Launch"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1241
+#: src/scim_anthy_setup.cpp:1465
 #, c-format
 msgid ""
 "<span size=\"20000\">%s-%s</span>\n"
@@ -374,127 +409,135 @@ msgid ""
 "\n"
 "\n"
 "\n"
-"<span size=\"12000\">Copyright 2005-2006, Takuro Ashie &lt;ashie@homa.ne."
-"jp&gt;</span>"
+"<span size=\"12000\">Copyright 2005-2006, Takuro Ashie "
+"&lt;ashie@homa.ne.jp&gt;</span>"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1277
+#: src/scim_anthy_setup.cpp:1500
 msgid "Common"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1283
+#: src/scim_anthy_setup.cpp:1505
 msgid "Symbols"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1295
-msgid "Romaji typing"
+#: src/scim_anthy_setup.cpp:1515
+msgid "Romaji Typing"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1301
-msgid "Kana typing"
+#: src/scim_anthy_setup.cpp:1520
+msgid "Kana Typing"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1307
-msgid "Prediction"
-msgstr ""
-
-#: src/scim_anthy_setup.cpp:1313
+#: src/scim_anthy_setup.cpp:1525
 msgid "Learning"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1319
-msgid "Dictionary"
+#: src/scim_anthy_setup.cpp:1535
+msgid "Candidates Window"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1325
-msgid "Candidates window"
-msgstr ""
-
-#: src/scim_anthy_setup.cpp:1331
+#: src/scim_anthy_setup.cpp:1540
 msgid "Toolbar"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1337
-msgid "Appearance"
+#: src/scim_anthy_setup.cpp:1545
+msgid "Colors"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1343
+#: src/scim_anthy_setup.cpp:1550
 msgid "About"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1405 src/scim_anthy_setup_romaji.cpp:255
-#: src/scim_anthy_setup_kana.cpp:413 src/scim_anthy_setup_kana.cpp:480
+#: src/scim_anthy_setup.cpp:1600 src/scim_anthy_setup_romaji.cpp:261
+#: src/scim_anthy_setup_kana.cpp:436 src/scim_anthy_setup_kana.cpp:474
 msgid "User defined"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:1408 src/scim_anthy_setup_romaji.cpp:258
-#: src/scim_anthy_setup_kana.cpp:416 src/scim_anthy_setup_kana.cpp:483
+#: src/scim_anthy_setup.cpp:1601 src/scim_anthy_setup_romaji.cpp:262
+#: src/scim_anthy_setup_kana.cpp:437 src/scim_anthy_setup_kana.cpp:475
 msgid "Default"
 msgstr ""
 
-#: src/scim_anthy_setup.cpp:2006
+#: src/scim_anthy_setup.cpp:2191
 msgid "Set key filter"
 msgstr ""
 
-#: src/scim_anthy_setup_romaji.cpp:124 src/scim_anthy_setup_romaji.cpp:195
+#: src/scim_anthy_setup_romaji.cpp:130 src/scim_anthy_setup_romaji.cpp:205
 msgid "Romaji _table:"
 msgstr ""
 
-#: src/scim_anthy_setup_romaji.cpp:137 src/scim_anthy_setup_kana.cpp:143
-#: src/scim_anthy_setup_kana.cpp:188
+#: src/scim_anthy_setup_romaji.cpp:146 src/scim_anthy_setup_kana.cpp:156
+#: src/scim_anthy_setup_kana.cpp:213
 msgid "_Customize..."
 msgstr ""
 
-#: src/scim_anthy_setup_romaji.cpp:177
+#: src/scim_anthy_setup_romaji.cpp:187
 msgid "Sequence"
 msgstr ""
 
-#: src/scim_anthy_setup_romaji.cpp:178 src/scim_anthy_setup_kana.cpp:263
+#: src/scim_anthy_setup_romaji.cpp:188 src/scim_anthy_setup_kana.cpp:287
 msgid "Result"
 msgstr ""
 
-#: src/scim_anthy_setup_romaji.cpp:185
-msgid "Customize romaji table"
+#: src/scim_anthy_setup_romaji.cpp:195
+msgid "Customize Romaji Table"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:114
+#: src/scim_anthy_setup_kana.cpp:118
 msgid "<b>JIS Kana Layout</b>"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:130 src/scim_anthy_setup_kana.cpp:175
+#: src/scim_anthy_setup_kana.cpp:129 src/scim_anthy_setup_kana.cpp:186
 msgid "La_yout:"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:155
+#: src/scim_anthy_setup_kana.cpp:175
 msgid "<b>Thumb Shift Layout</b>"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:262 src/scim_anthy_setup_kana.cpp:332
+#: src/scim_anthy_setup_kana.cpp:286 src/scim_anthy_setup_kana.cpp:358
 msgid "Key"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:270
-msgid "Customize kana layout table"
+#: src/scim_anthy_setup_kana.cpp:294
+msgid "Customize Kana Layout Table"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:280 src/scim_anthy_setup_kana.cpp:352
+#: src/scim_anthy_setup_kana.cpp:304 src/scim_anthy_setup_kana.cpp:378
 msgid "Layout _table:"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:333
+#: src/scim_anthy_setup_kana.cpp:359
 msgid "Single press"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:334
+#: src/scim_anthy_setup_kana.cpp:360
 msgid "Left thumb shift"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:335
+#: src/scim_anthy_setup_kana.cpp:361
 msgid "Right thumb shift"
 msgstr ""
 
-#: src/scim_anthy_setup_kana.cpp:342
-msgid "Customize thumb shift layout table"
+#: src/scim_anthy_setup_kana.cpp:368
+msgid "Customize Thumb Shift Layout Table"
+msgstr ""
+
+#: src/scim_anthy_table_editor.cpp:127
+msgid "_Close"
+msgstr ""
+
+#: src/scim_anthy_table_editor.cpp:139
+msgid "Table _entries:"
+msgstr ""
+
+#: src/scim_anthy_table_editor.cpp:275
+msgid "_Add"
+msgstr ""
+
+#: src/scim_anthy_table_editor.cpp:284
+msgid "_Remove"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:35
@@ -562,7 +605,7 @@ msgid "Show _input mode label"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:150
-msgid "Show _conversion mode label"
+msgid "Show _conversion method label"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:160
@@ -589,132 +632,144 @@ msgstr ""
 msgid "Show _add word label"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:235
-msgid "Number of candidates to show in a _page:"
+#: src/scim_anthy_prefs.cpp:220
+msgid "Use the scim-anthy's custom lookup _window instead of SCIM's one"
+msgstr ""
+
+#: src/scim_anthy_prefs.cpp:229
+msgid "Show _diction of candidates"
 msgstr ""
 
 #: src/scim_anthy_prefs.cpp:238
+msgid "Show _tray icon"
+msgstr ""
+
+#: src/scim_anthy_prefs.cpp:262
+msgid "Number of candidates to show in a _page:"
+msgstr ""
+
+#: src/scim_anthy_prefs.cpp:265
 msgid ""
 "Specify the number of candidates to show in a page of the candidates window."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:247
+#: src/scim_anthy_prefs.cpp:274
 msgid "Number of _triggers until show:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:248
+#: src/scim_anthy_prefs.cpp:275
 msgid "[times]"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:250
+#: src/scim_anthy_prefs.cpp:277
 msgid ""
 "The number of times to press a conversion key until show the candidates "
 "window.Specify 0 to never show it."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:260
+#: src/scim_anthy_prefs.cpp:287
 msgid "_Simultaneous pressing time:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:261
+#: src/scim_anthy_prefs.cpp:288
 msgid "[msec]"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:263
+#: src/scim_anthy_prefs.cpp:290
 msgid "Time to regard as simultaneous key pressing."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:286
+#: src/scim_anthy_prefs.cpp:313
 msgid "_Input mode: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:296
+#: src/scim_anthy_prefs.cpp:323
 msgid "Typing _method: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:306
-msgid "_Conversion mode: "
+#: src/scim_anthy_prefs.cpp:333
+msgid "_Conversion method: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:316
+#: src/scim_anthy_prefs.cpp:343
 msgid "St_yle of comma and period: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:326
+#: src/scim_anthy_prefs.cpp:353
 msgid "Symb_ol input style: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:336
+#: src/scim_anthy_prefs.cpp:363
 msgid "_Space type: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:346
+#: src/scim_anthy_prefs.cpp:373
 msgid "Input from _ten key: "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:356
+#: src/scim_anthy_prefs.cpp:383
 msgid "_Behavior on a comma or a period:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:366
+#: src/scim_anthy_prefs.cpp:393
 msgid "_Behavior on focus out:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:376
+#: src/scim_anthy_prefs.cpp:403
 msgid "_Left thumb shift keys:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:386
+#: src/scim_anthy_prefs.cpp:413
 msgid "_Right thumb shift keys:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:396
+#: src/scim_anthy_prefs.cpp:423
 msgid "_Commit:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:397 src/scim_anthy_prefs.cpp:681
+#: src/scim_anthy_prefs.cpp:424 src/scim_anthy_prefs.cpp:718
 msgid "Select commit keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:398
+#: src/scim_anthy_prefs.cpp:425
 msgid ""
 "The key events to commit the preedit string with reversing the preference of "
 "learning. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:407
+#: src/scim_anthy_prefs.cpp:434
 msgid "Commit the _first segment:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:408 src/scim_anthy_prefs.cpp:880
+#: src/scim_anthy_prefs.cpp:435 src/scim_anthy_prefs.cpp:917
 msgid "Select keys to commit the first segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:409
+#: src/scim_anthy_prefs.cpp:436
 msgid ""
 "The key events to commit the first segment with reversing the preference of "
 "learning. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:418
+#: src/scim_anthy_prefs.cpp:445
 msgid "Commit the _selected segment:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:419 src/scim_anthy_prefs.cpp:890
+#: src/scim_anthy_prefs.cpp:446 src/scim_anthy_prefs.cpp:927
 msgid "Select keys to commit the selected segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:420
+#: src/scim_anthy_prefs.cpp:447
 msgid ""
 "The key events to commit the selected segment with reversing the preference "
 "of learning. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:429
+#: src/scim_anthy_prefs.cpp:456
 msgid "En_coding of dictionary:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:431
+#: src/scim_anthy_prefs.cpp:458
 msgid ""
 "If you choose \"EUC-JP-MS\", interoperatability of documents created on this "
 "system with Microsoft Windows may improve, but it depends on the "
@@ -722,762 +777,774 @@ msgid ""
 "dictionary."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:442
+#: src/scim_anthy_prefs.cpp:469
 msgid "\"_Edit dictionary\" command:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:452
+#: src/scim_anthy_prefs.cpp:479
 msgid "\"_Add word\" command:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:462
+#: src/scim_anthy_prefs.cpp:489
+msgid "\"_Yomi\" option for \"Add word\" command:"
+msgstr ""
+
+#: src/scim_anthy_prefs.cpp:499
 msgid "_Preedit string:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:472
+#: src/scim_anthy_prefs.cpp:509
 msgid "_Conversion string:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:482
+#: src/scim_anthy_prefs.cpp:519
 msgid "_Selected segment:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:506
+#: src/scim_anthy_prefs.cpp:543
 msgid "Toggle on/off"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:507
+#: src/scim_anthy_prefs.cpp:544
 msgid "Select toggle on/off keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:508
+#: src/scim_anthy_prefs.cpp:545
 msgid "The key events to toggle on/off Japanese mode. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:516
+#: src/scim_anthy_prefs.cpp:553
 msgid "Circle input mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:517
+#: src/scim_anthy_prefs.cpp:554
 msgid "Select circle input mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:518
+#: src/scim_anthy_prefs.cpp:555
 msgid "The key events to circle input mode. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:526
+#: src/scim_anthy_prefs.cpp:563
 msgid "Circle kana mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:527
+#: src/scim_anthy_prefs.cpp:564
 msgid "Select circle kana mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:528
+#: src/scim_anthy_prefs.cpp:565
 msgid "The key events to circle kana mode. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:536
+#: src/scim_anthy_prefs.cpp:573
 msgid "Latin mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:537
+#: src/scim_anthy_prefs.cpp:574
 msgid "Select Latin mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:538
+#: src/scim_anthy_prefs.cpp:575
 msgid "The key events to switch input mode to Latin. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:546
+#: src/scim_anthy_prefs.cpp:583
 msgid "Wide Latin mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:547
+#: src/scim_anthy_prefs.cpp:584
 msgid "Select wide Latin mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:548
+#: src/scim_anthy_prefs.cpp:585
 msgid "The key events to switch input mode to wide Latin. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:556
+#: src/scim_anthy_prefs.cpp:593
 msgid "Hiragana mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:557
+#: src/scim_anthy_prefs.cpp:594
 msgid "Select hiragana mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:558
+#: src/scim_anthy_prefs.cpp:595
 msgid "The key events to switch input mode to hiragana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:566
+#: src/scim_anthy_prefs.cpp:603
 msgid "Katakana mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:567
+#: src/scim_anthy_prefs.cpp:604
 msgid "Select katakana mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:568
+#: src/scim_anthy_prefs.cpp:605
 msgid "The key events to switch input mode to katakana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:576
+#: src/scim_anthy_prefs.cpp:613
 msgid "Half katakana mode"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:577
+#: src/scim_anthy_prefs.cpp:614
 msgid "Select half katakana mode keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:578
+#: src/scim_anthy_prefs.cpp:615
 msgid "The key events to switch input mode to half katakana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:586
+#: src/scim_anthy_prefs.cpp:623
 msgid "Pseudo ASCII mode cancel"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:587
+#: src/scim_anthy_prefs.cpp:624
 msgid "Select pseudo ASCII mode cancel key"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:588
+#: src/scim_anthy_prefs.cpp:625
 msgid "The key events to cancel the pseudo ASCII mode."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:596
+#: src/scim_anthy_prefs.cpp:633
 msgid "Circle typing method"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:597
+#: src/scim_anthy_prefs.cpp:634
 msgid "Select circle typing method keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:598
+#: src/scim_anthy_prefs.cpp:635
 msgid "The key events to circle typing method. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:620
+#: src/scim_anthy_prefs.cpp:657
 msgid "Insert space"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:621
+#: src/scim_anthy_prefs.cpp:658
 msgid "Select inserting space keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:622
+#: src/scim_anthy_prefs.cpp:659
 msgid "The key events to insert a space. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:630
+#: src/scim_anthy_prefs.cpp:667
 msgid "Insert alternative space"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:631
+#: src/scim_anthy_prefs.cpp:668
 msgid "Select inserting alternative space keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:632
+#: src/scim_anthy_prefs.cpp:669
 msgid "The key events to insert a alternative space. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:640
+#: src/scim_anthy_prefs.cpp:677
 msgid "Insert half space"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:641
+#: src/scim_anthy_prefs.cpp:678
 msgid "Select inserting half width space keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:642
+#: src/scim_anthy_prefs.cpp:679
 msgid "The key events to insert a half width space. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:650
+#: src/scim_anthy_prefs.cpp:687
 msgid "Insert wide space"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:651
+#: src/scim_anthy_prefs.cpp:688
 msgid "Select inserting wide space keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:652
+#: src/scim_anthy_prefs.cpp:689
 msgid "The key events to insert a wide space. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:660
+#: src/scim_anthy_prefs.cpp:697
 msgid "Backspace"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:661
+#: src/scim_anthy_prefs.cpp:698
 msgid "Select backspace keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:662
+#: src/scim_anthy_prefs.cpp:699
 msgid "The key events to delete a character before caret. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:670
+#: src/scim_anthy_prefs.cpp:707
 msgid "Delete"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:671
+#: src/scim_anthy_prefs.cpp:708
 msgid "Select delete keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:672
+#: src/scim_anthy_prefs.cpp:709
 msgid "The key events to delete a character after caret. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:682
+#: src/scim_anthy_prefs.cpp:719
 msgid "The key events to commit the preedit string. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:690
+#: src/scim_anthy_prefs.cpp:727
 msgid "Convert"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:691
+#: src/scim_anthy_prefs.cpp:728
 msgid "Select convert keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:692
+#: src/scim_anthy_prefs.cpp:729
 msgid "The key events to convert the preedit string to kanji. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:700
+#: src/scim_anthy_prefs.cpp:737
 msgid "Predict"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:701
+#: src/scim_anthy_prefs.cpp:738
 msgid "Select predict keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:702
+#: src/scim_anthy_prefs.cpp:739
 msgid ""
 "The key events to predict a word or sentence from already inserted text. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:710
+#: src/scim_anthy_prefs.cpp:747
 msgid "Cancel"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:711
+#: src/scim_anthy_prefs.cpp:748
 msgid "Select cancel keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:712
+#: src/scim_anthy_prefs.cpp:749
 msgid "The key events to cancel preediting or converting. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:720
+#: src/scim_anthy_prefs.cpp:757
 msgid "Cancel all"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:721
+#: src/scim_anthy_prefs.cpp:758
 msgid "Select cancel all keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:722
+#: src/scim_anthy_prefs.cpp:759
 msgid "The key events to return to initial state. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:730
+#: src/scim_anthy_prefs.cpp:767
 msgid "Reconvert"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:731
+#: src/scim_anthy_prefs.cpp:768
 msgid "Select reconvert keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:732
-msgid "The key events to reconvert the commited string in selection. "
+#: src/scim_anthy_prefs.cpp:769
+msgid "The key events to reconvert the committed string in selection. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:741
+#: src/scim_anthy_prefs.cpp:778
 msgid "Select do nothing keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:742
+#: src/scim_anthy_prefs.cpp:779
 msgid ""
 "The key events to eat and do nothing anymore. For example, it can be used to "
 "disable space key completely."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:765
+#: src/scim_anthy_prefs.cpp:802
 msgid "Move to first"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:766
+#: src/scim_anthy_prefs.cpp:803
 msgid "Select move caret to first keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:767
+#: src/scim_anthy_prefs.cpp:804
 msgid "The key events to move the caret to the first of preedit string. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:775
+#: src/scim_anthy_prefs.cpp:812
 msgid "Move to last"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:776
+#: src/scim_anthy_prefs.cpp:813
 msgid "Select move caret to last keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:777
+#: src/scim_anthy_prefs.cpp:814
 msgid "The key events to move the caret to the last of the preedit string. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:785
+#: src/scim_anthy_prefs.cpp:822
 msgid "Move forward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:786
+#: src/scim_anthy_prefs.cpp:823
 msgid "Select move caret forward keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:787
+#: src/scim_anthy_prefs.cpp:824
 msgid "The key events to move the caret forward. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:795
+#: src/scim_anthy_prefs.cpp:832
 msgid "Move backward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:796
+#: src/scim_anthy_prefs.cpp:833
 msgid "Select move caret backward keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:797
+#: src/scim_anthy_prefs.cpp:834
 msgid "The key events to move the caret backward. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:819
+#: src/scim_anthy_prefs.cpp:856
 msgid "Select the first segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:820
+#: src/scim_anthy_prefs.cpp:857
 msgid "Select keys to select the first segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:821
+#: src/scim_anthy_prefs.cpp:858
 msgid "The key events to select the first segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:829
+#: src/scim_anthy_prefs.cpp:866
 msgid "Select the last segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:830
+#: src/scim_anthy_prefs.cpp:867
 msgid "Select keys to select the last segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:831
+#: src/scim_anthy_prefs.cpp:868
 msgid "The key events to select the the last segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:839
+#: src/scim_anthy_prefs.cpp:876
 msgid "Select the next segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:840
+#: src/scim_anthy_prefs.cpp:877
 msgid "Select keys to select the next segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:841
+#: src/scim_anthy_prefs.cpp:878
 msgid "The key events to select the next segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:849
+#: src/scim_anthy_prefs.cpp:886
 msgid "Select the previous segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:850
+#: src/scim_anthy_prefs.cpp:887
 msgid "Select keys to select the previous segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:851
+#: src/scim_anthy_prefs.cpp:888
 msgid "The key events to select the previous segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:859
+#: src/scim_anthy_prefs.cpp:896
 msgid "Shrink the segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:860
+#: src/scim_anthy_prefs.cpp:897
 msgid "Select keys to shrink the segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:861
+#: src/scim_anthy_prefs.cpp:898
 msgid "The key events to shrink the selected segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:869
+#: src/scim_anthy_prefs.cpp:906
 msgid "Expand the segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:870
+#: src/scim_anthy_prefs.cpp:907
 msgid "Select keys to expand the segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:871
+#: src/scim_anthy_prefs.cpp:908
 msgid "The key events to expand the selected segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:879
+#: src/scim_anthy_prefs.cpp:916
 msgid "Commit the first segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:881
+#: src/scim_anthy_prefs.cpp:918
 msgid "The key events to commit the first segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:889
+#: src/scim_anthy_prefs.cpp:926
 msgid "Commit the selected segment"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:891
+#: src/scim_anthy_prefs.cpp:928
 msgid "The key events to commit the selected segment. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:913
+#: src/scim_anthy_prefs.cpp:950
 msgid "First candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:914
+#: src/scim_anthy_prefs.cpp:951
 msgid "Select the first candidate keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:915
+#: src/scim_anthy_prefs.cpp:952
 msgid "The key events to select the first candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:923
+#: src/scim_anthy_prefs.cpp:960
 msgid "Last candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:924
+#: src/scim_anthy_prefs.cpp:961
 msgid "Select the last candidate keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:925
+#: src/scim_anthy_prefs.cpp:962
 msgid "The key events to the select last candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:933
+#: src/scim_anthy_prefs.cpp:970
 msgid "Next candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:934
+#: src/scim_anthy_prefs.cpp:971
 msgid "Select the next candidate keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:935
+#: src/scim_anthy_prefs.cpp:972
 msgid "The key events to select the next candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:943
+#: src/scim_anthy_prefs.cpp:980
 msgid "Previous candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:944
+#: src/scim_anthy_prefs.cpp:981
 msgid "Select the previous candidate keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:945
+#: src/scim_anthy_prefs.cpp:982
 msgid "The key events to select the previous candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:953
+#: src/scim_anthy_prefs.cpp:990
 msgid "Page up"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:954
+#: src/scim_anthy_prefs.cpp:991
 msgid "Select page up candidates keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:955
+#: src/scim_anthy_prefs.cpp:992
 msgid "The key events to switch candidates page up. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:963
+#: src/scim_anthy_prefs.cpp:1000
 msgid "Page down"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:964
+#: src/scim_anthy_prefs.cpp:1001
 msgid "Select page down candidates keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:965
+#: src/scim_anthy_prefs.cpp:1002
 msgid "The key events to switch candidates page down. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:987
+#: src/scim_anthy_prefs.cpp:1024
 msgid "1st candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:988
+#: src/scim_anthy_prefs.cpp:1025
 msgid "Select keys to select 1st candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:989
+#: src/scim_anthy_prefs.cpp:1026
 msgid "The key events to select the 1st candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:997
+#: src/scim_anthy_prefs.cpp:1034
 msgid "2nd candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:998
+#: src/scim_anthy_prefs.cpp:1035
 msgid "Select keys to select 2nd candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:999
+#: src/scim_anthy_prefs.cpp:1036
 msgid "The key events to select the 2nd candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1007
+#: src/scim_anthy_prefs.cpp:1044
 msgid "3rd candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1008
+#: src/scim_anthy_prefs.cpp:1045
 msgid "Select keys to select 3rd candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1009
+#: src/scim_anthy_prefs.cpp:1046
 msgid "The key events to select the 3rd candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1017
+#: src/scim_anthy_prefs.cpp:1054
 msgid "4th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1018
+#: src/scim_anthy_prefs.cpp:1055
 msgid "Select keys to select 4th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1019
+#: src/scim_anthy_prefs.cpp:1056
 msgid "The key events to select the 4th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1027
+#: src/scim_anthy_prefs.cpp:1064
 msgid "5th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1028
+#: src/scim_anthy_prefs.cpp:1065
 msgid "Select keys to select 5th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1029
+#: src/scim_anthy_prefs.cpp:1066
 msgid "The key events to select the 5th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1037
+#: src/scim_anthy_prefs.cpp:1074
 msgid "6th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1038
+#: src/scim_anthy_prefs.cpp:1075
 msgid "Select keys to select 6th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1039
+#: src/scim_anthy_prefs.cpp:1076
 msgid "The key events to select the 6th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1047
+#: src/scim_anthy_prefs.cpp:1084
 msgid "7th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1048
+#: src/scim_anthy_prefs.cpp:1085
 msgid "Select keys to select 7th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1049
+#: src/scim_anthy_prefs.cpp:1086
 msgid "The key events to select the 7th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1057
+#: src/scim_anthy_prefs.cpp:1094
 msgid "8th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1058
+#: src/scim_anthy_prefs.cpp:1095
 msgid "Select keys to select 8th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1059
+#: src/scim_anthy_prefs.cpp:1096
 msgid "The key events to select the 8th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1067
+#: src/scim_anthy_prefs.cpp:1104
 msgid "9th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1068
+#: src/scim_anthy_prefs.cpp:1105
 msgid "Select keys to select 9th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1069
+#: src/scim_anthy_prefs.cpp:1106
 msgid "The key events to select the 9th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1077
+#: src/scim_anthy_prefs.cpp:1114
 msgid "10th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1078
+#: src/scim_anthy_prefs.cpp:1115
 msgid "Select keys to select 10th candidate"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1079
+#: src/scim_anthy_prefs.cpp:1116
 msgid "The key events to select the 10th candidate. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1101
+#: src/scim_anthy_prefs.cpp:1138
 msgid "Convert character type forward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1102
+#: src/scim_anthy_prefs.cpp:1139
 msgid "Select keys to convert character type forward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1103
+#: src/scim_anthy_prefs.cpp:1140
 msgid "Rotate character type forward."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1111
+#: src/scim_anthy_prefs.cpp:1148
 msgid "Convert character type backward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1112
+#: src/scim_anthy_prefs.cpp:1149
 msgid "Select keys to convert character type backward"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1113
+#: src/scim_anthy_prefs.cpp:1150
 msgid "Rotate character type backward."
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1121
+#: src/scim_anthy_prefs.cpp:1158
 msgid "Convert to hiragana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1122
+#: src/scim_anthy_prefs.cpp:1159
 msgid "Select keys to convert to hiragana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1123
+#: src/scim_anthy_prefs.cpp:1160
 msgid "The key events to convert the preedit string to hiragana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1131
+#: src/scim_anthy_prefs.cpp:1168
 msgid "Convert to katakana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1132
+#: src/scim_anthy_prefs.cpp:1169
 msgid "Select keys to convert to katakana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1133
+#: src/scim_anthy_prefs.cpp:1170
 msgid "The key events to convert the preedit string to katakana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1141
+#: src/scim_anthy_prefs.cpp:1178
 msgid "Convert to half width"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1142
+#: src/scim_anthy_prefs.cpp:1179
 msgid "Select keys to convert to half width"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1143
+#: src/scim_anthy_prefs.cpp:1180
 msgid "The key events to convert the preedit string to half width. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1151
+#: src/scim_anthy_prefs.cpp:1188
 msgid "Convert to half katakana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1152
+#: src/scim_anthy_prefs.cpp:1189
 msgid "Select keys to convert to half width katakana"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1153
+#: src/scim_anthy_prefs.cpp:1190
 msgid "The key events to convert the preedit string to half width katakana. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1161
+#: src/scim_anthy_prefs.cpp:1198
 msgid "Convert to wide latin"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1162
+#: src/scim_anthy_prefs.cpp:1199
 msgid "Select keys to convert to wide latin"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1163
+#: src/scim_anthy_prefs.cpp:1200
 msgid "The key events to convert the preedit string to wide latin. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1171
+#: src/scim_anthy_prefs.cpp:1208
 msgid "Convert to latin"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1172
+#: src/scim_anthy_prefs.cpp:1209
 msgid "Select keys to convert to latin"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1173
+#: src/scim_anthy_prefs.cpp:1210
 msgid "The key events to convert the preedit string to latin. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1195
+#: src/scim_anthy_prefs.cpp:1232
 msgid "Edit dictionary"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1196
+#: src/scim_anthy_prefs.cpp:1233
 msgid "Select edit dictionary keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1197
+#: src/scim_anthy_prefs.cpp:1234
 msgid "The key events to launch dictionary administration tool. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1206
+#: src/scim_anthy_prefs.cpp:1243
 msgid "Select add a word keys"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1207
+#: src/scim_anthy_prefs.cpp:1244
 msgid "The key events to launch the tool to add a word. "
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1232 src/scim_anthy_prefs.cpp:1245
-#: src/scim_anthy_prefs.cpp:1258
+#: src/scim_anthy_prefs.cpp:1269 src/scim_anthy_prefs.cpp:1282
+#: src/scim_anthy_prefs.cpp:1295
 msgid "Color:"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1233 src/scim_anthy_prefs.cpp:1234
+#: src/scim_anthy_prefs.cpp:1270 src/scim_anthy_prefs.cpp:1271
 msgid "The color of preediting text"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1246 src/scim_anthy_prefs.cpp:1247
+#: src/scim_anthy_prefs.cpp:1283 src/scim_anthy_prefs.cpp:1284
 msgid "The color of conversion text"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1259
+#: src/scim_anthy_prefs.cpp:1296
 msgid "The color of selected segment text"
 msgstr ""
 
-#: src/scim_anthy_prefs.cpp:1260
+#: src/scim_anthy_prefs.cpp:1297
 msgid "The color of selected segment text in the conversion text"
 msgstr ""
 
-#: src/scim_anthy_color_button.cpp:320
+#: src/scim_anthy_color_button.cpp:190
 msgid "Foreground color"
 msgstr ""
 
-#: src/scim_anthy_color_button.cpp:320
+#: src/scim_anthy_color_button.cpp:190
 msgid "Background color"
+msgstr ""
+
+#: src/scim_anthy_helper.cpp:106
+msgid "Anthy helper"
+msgstr ""
+
+#: src/scim_anthy_helper.cpp:108
+msgid "A helper module for Anthy IMEngine."
 msgstr ""

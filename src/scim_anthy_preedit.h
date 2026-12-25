@@ -14,7 +14,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifndef __SCIM_ANTHY_PREEDIT_H__
@@ -24,10 +24,10 @@
 #define Uses_SCIM_EVENT
 #define Uses_SCIM_ATTRIBUTE
 #define Uses_SCIM_LOOKUP_TABLE
-#include <anthy/anthy.h>
 #include <scim.h>
 #include "scim_anthy_reading.h"
 #include "scim_anthy_conversion.h"
+#include "scim_anthy_const.h"
 
 #define SCIM_ANTHY_PSEUDO_ASCII_TRIGGERED_CAPITALIZED			(1 << 0)
 #define SCIM_ANTHY_PSEUDO_ASCII_TRIGGERED_COUPLE_OF_CAPITAL		(1 << 1)
@@ -37,14 +37,6 @@ using namespace scim;
 class AnthyInstance;
 
 namespace scim_anthy {
-
-typedef enum {
-    SCIM_ANTHY_MODE_HIRAGANA,
-    SCIM_ANTHY_MODE_KATAKANA,
-    SCIM_ANTHY_MODE_HALF_KATAKANA,
-    SCIM_ANTHY_MODE_LATIN,
-    SCIM_ANTHY_MODE_WIDE_LATIN,
-} InputMode;
 
 class Preedit
 {
