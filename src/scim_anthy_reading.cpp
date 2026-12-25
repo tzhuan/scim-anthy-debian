@@ -14,7 +14,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #include "scim_anthy_reading.h"
@@ -330,6 +330,71 @@ Reading::split_segment (unsigned int seg_id)
     }
 }
 
+bool
+Reading::append (const KeyEvent & key,
+                 const String   & string)
+{
+    bool was_pending;
+    WideString result, pending;
+    bool need_commiting;
+
+    if (!m_kana.can_append (key, true) &&
+        !m_key2kana->can_append (key, true))
+        return false;
+
+    if (m_caret_offset != 0) {
+        split_segment (m_segment_pos);
+        reset_pending ();
+    }
+
+    if (m_kana.can_append (key))
+        was_pending = m_kana.is_pending ();
+    else
+        was_pending = m_key2kana->is_pending ();
+
+    if (m_kana.can_append (key))
+        need_commiting = m_kana.append (string, result, pending);
+    else
+        need_commiting = m_key2kana->append (string, result, pending);
+
+    ReadingSegments::iterator begin = m_segments.begin ();
+
+    // fix previous segment and prepare next segment if needed
+    if (!result.empty () || !pending.empty ()) {
+        if (!was_pending ||  // previous segment was already fixed
+            need_commiting)  // previous segment has been fixed
+        {
+            ReadingSegment c;
+            m_segments.insert (begin + m_segment_pos, c);
+            m_segment_pos++;
+        }
+    }
+
+    // fill segment
+    if (result.length() > 0 && pending.length () > 0) {
+        m_segments[m_segment_pos - 1].kana = result;
+
+        ReadingSegment c;
+        c.raw += string;
+        c.kana = pending;
+        m_segments.insert (begin + m_segment_pos, c);
+        m_segment_pos++;
+
+    } else if (result.length () > 0) {
+        m_segments[m_segment_pos - 1].raw += string;
+        m_segments[m_segment_pos - 1].kana = result;
+
+    } else if (pending.length () > 0) {
+        m_segments[m_segment_pos - 1].raw += string;
+        m_segments[m_segment_pos - 1].kana = pending;
+
+    } else {
+
+    }
+
+    return false;
+}
+
 void
 Reading::erase (unsigned int start, int len, bool allow_split)
 {
@@ -431,6 +496,11 @@ Reading::reset_pending (void)
                                m_segments[m_segment_pos - 1].raw);
     m_kana.reset_pending (m_segments[m_segment_pos - 1].kana,
                           m_segments[m_segment_pos - 1].raw);
+
+    // FIXME! this code breaks pending state on normal input mode.
+    m_key2kana->reset_pseudo_ascii_mode();
+    for (unsigned int i = 0; i < m_segment_pos; i++)
+        m_key2kana->process_pseudo_ascii_mode(m_segments[i].kana);
 }
 
 unsigned int
@@ -504,7 +574,7 @@ Reading::move_caret (int step, bool allow_split)
 
     if (allow_split) {
         unsigned int pos = get_caret_pos ();
-        if (step < 0 && pos < abs (step)) {
+        if (step < 0 && pos < (int) abs (step)) {
             // lower limit
             m_segment_pos = 0;
 
@@ -530,7 +600,7 @@ Reading::move_caret (int step, bool allow_split)
         }
 
     } else {
-        if (step < 0 && m_segment_pos < abs (step)) {
+        if (step < 0 && m_segment_pos < (int) abs (step)) {
             // lower limit
             m_segment_pos = 0;
 
@@ -556,7 +626,7 @@ Reading::set_typing_method (TypingMethod method)
         fundamental_table = m_anthy.get_factory()->m_custom_nicola_table;
         m_key2kana = &m_nicola;
         m_nicola_tables.set_typing_method (method, fundamental_table);
-        m_nicola.set_case_sensitive (false);
+        m_nicola.set_case_sensitive (true);
     } else if (method == SCIM_ANTHY_TYPING_METHOD_KANA) {
         fundamental_table = m_anthy.get_factory()->m_custom_kana_table;
         m_key2kana = &m_key2kana_normal;
@@ -649,4 +719,32 @@ bool
 Reading::get_number_width (void)
 {
     return m_key2kana_tables.number_is_half ();
+}
+
+void
+Reading::set_pseudo_ascii_mode (int mode)
+{
+    m_key2kana_normal.set_pseudo_ascii_mode (mode);
+}
+
+bool
+Reading::is_pseudo_ascii_mode (void)
+{
+    return m_key2kana_normal.is_pseudo_ascii_mode ();
+}
+
+void
+Reading::reset_pseudo_ascii_mode (void)
+{
+    if (m_key2kana_normal.is_pseudo_ascii_mode () &&
+        m_key2kana_normal.is_pending ())
+    {
+        ReadingSegment c;
+        ReadingSegments::iterator it = m_segments.begin ();
+
+        /* separate to another segment */
+        m_key2kana_normal.reset_pseudo_ascii_mode ();
+        m_segments.insert (it + m_segment_pos, c);
+        m_segment_pos++;
+    }
 }

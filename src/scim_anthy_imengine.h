@@ -2,6 +2,7 @@
 /*
  *  Copyright (C) 2004 Hiroyuki Ikezoe
  *  Copyright (C) 2004 Takuro Ashie
+ *  Copyright (C) 2006 - 2007 Takashi Nakamoto
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -15,7 +16,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 /*
@@ -23,16 +24,16 @@
  * Copyright (C) 2004 James Su <suzhe@tsinghua.org.cn>
  */
 
-#ifndef __SCIM_ANTHY_IMENGINE_H__
-#define __SCIM_ANTHY_IMENGINE_H__
+#pragma once
 
 #define Uses_SCIM_IMENGINE
 #define Uses_SCIM_CONFIG_BASE
 #include <map>
-#include <anthy/anthy.h>
 #include <scim.h>
 #include "scim_anthy_preedit.h"
 #include "scim_anthy_key2kana_table.h"
+#include "scim_anthy_diction.h"
+#include "scim_anthy_const.h"
 
 using namespace scim;
 using namespace scim_anthy;
@@ -40,13 +41,6 @@ using namespace scim_anthy;
 class AnthyFactory;
 
 namespace scim_anthy {
-
-typedef enum {
-    SCIM_ANTHY_CONVERSION_MULTI_SEGMENT,
-    SCIM_ANTHY_CONVERSION_SINGLE_SEGMENT,
-    SCIM_ANTHY_CONVERSION_MULTI_SEGMENT_IMMEDIATE,
-    SCIM_ANTHY_CONVERSION_SINGLE_SEGMENT_IMMEDIATE,
-} ConversionMode;
 
 typedef void (*timeout_func) (void *data);
 typedef void (*delete_func)  (void *data);
@@ -109,6 +103,23 @@ public:
                                                const Transaction &trans);
 
     virtual void reload_config                (const ConfigPointer &config);
+
+protected:
+    /* signal activation functions */
+    bool use_custom_lookup_window             (void) const;
+    void show_aux_string_advanced             (void);
+    void hide_aux_string_advanced             (void);
+    void update_aux_string_advanced           (const WideString &str,
+                                               const AttributeList &attrs
+                                               = AttributeList());
+
+    void show_lookup_table_advanced           (void);
+    void hide_lookup_table_advanced           (void);
+    void update_lookup_table_advanced         (const LookupTable &table);
+
+    void show_note                            (void);
+    void hide_note                            (void);
+    void update_note                          (const WideString &str);
 
 public:
     /* actions */
@@ -184,6 +195,7 @@ public:
     bool   action_hiragana_mode               (void);
     bool   action_katakana_mode               (void);
     bool   action_half_katakana_mode          (void);
+    bool   action_cancel_pseudo_ascii_mode    (void);
 
     bool   action_add_word                    (void);
     bool   action_launch_dict_admin_tool      (void);
@@ -203,6 +215,7 @@ public:
                                                void         *data = NULL,
                                                delete_func   delete_fn = NULL);
     void   timeout_remove                     (uint32        id);
+    int    get_pseudo_ascii_mode              (void);
 
 private:
     /* processing key event */
@@ -213,6 +226,7 @@ private:
 
     /* utility */
     void   set_preedition                     (void);
+    void   set_aux_string                     (void);
     void   set_lookup_table                   (void);
     void   unset_lookup_table                 (void);
     void   install_properties                 (void);
@@ -250,11 +264,17 @@ private:
     bool                  m_lookup_table_visible;
     unsigned int          m_n_conv_key_pressed;
 
+    /* for diction */
+    AnthyDictionService   m_diction_service;
+
     /* for toggling latin and wide latin */
     InputMode             m_prev_input_mode;
 
     /* for toolbar */
     PropertyList          m_properties;
+
+    /* for tray icon */
+    PropertyList          m_tray_properties;
 
     /*  */
     ConversionMode        m_conv_mode;
@@ -264,12 +284,12 @@ private:
 
     /* Helper */
     bool                  m_helper_started;
+    bool                  m_helper_can_place_windows;
 
     /* timeout */
     uint32                m_timeout_id_seq;
     TimeoutClosures       m_closures;
 };
-#endif /* __SCIM_ANTHY_IMENGINE_H__ */
 /*
 vi:ts=4:nowrap:ai:expandtab
 */

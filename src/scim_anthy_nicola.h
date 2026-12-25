@@ -15,7 +15,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifndef __SCIM_ANTHY_NICOLA_H__
@@ -48,11 +48,15 @@ public:
                                          Key2KanaTableSet & tables);
     virtual ~NicolaConvertor            ();
 
-    bool       can_append               (const KeyEvent   & key);
+    bool       can_append               (const KeyEvent   & key,
+                                         bool               ignore_space = false);
     bool       append                   (const KeyEvent   & key,
                                          WideString       & result,
                                          WideString       & pending,
                                          String           & raw);
+    bool       append                   (const String     & raw,
+                                         WideString       & result,
+                                         WideString       & pending);
     void       clear                    (void);
 
     bool       is_pending               (void);

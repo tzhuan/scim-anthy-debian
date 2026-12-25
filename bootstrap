@@ -1,0 +1,5 @@
+#!/bin/sh
+# Generate the build system from a git checkout.
+set -e
+cd "$(dirname "$0")"
+autoreconf --force --install --verbose

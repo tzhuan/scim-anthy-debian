@@ -14,7 +14,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifndef __SCIM_ANTHY_KEY2KANA_TABLE_H__
@@ -23,40 +23,11 @@
 #define Uses_SCIM_TYPES
 #include <scim.h>
 #include "scim_anthy_default_tables.h"
+#include "scim_anthy_const.h"
 
 using namespace scim;
 
 namespace scim_anthy {
-
-typedef enum {
-    SCIM_ANTHY_PERIOD_JAPANESE,
-    SCIM_ANTHY_PERIOD_WIDE,
-    SCIM_ANTHY_PERIOD_HALF,
-} PeriodStyle;
-
-typedef enum {
-    SCIM_ANTHY_COMMA_JAPANESE,
-    SCIM_ANTHY_COMMA_WIDE,
-    SCIM_ANTHY_COMMA_HALF,
-} CommaStyle;
-
-typedef enum {
-    SCIM_ANTHY_BRACKET_JAPANESE,
-    SCIM_ANTHY_BRACKET_WIDE,
-} BracketStyle;
-
-typedef enum {
-    SCIM_ANTHY_SLASH_JAPANESE,
-    SCIM_ANTHY_SLASH_WIDE,
-} SlashStyle;
-
-typedef enum {
-    SCIM_ANTHY_TYPING_METHOD_ROMAJI,
-    SCIM_ANTHY_TYPING_METHOD_KANA,
-    SCIM_ANTHY_TYPING_METHOD_NICOLA,
-    SCIM_ANTHY_TYPING_METHOD_CUSTOM,
-} TypingMethod;
-
 
 class Key2KanaRule;
 class Key2KanaTable;

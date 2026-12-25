@@ -13,14 +13,20 @@
 ##
 ## You should have received a copy of the GNU General Public License
 ## along with this program; if not, write to the Free Software
-## Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+## Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 MAINTAINERCLEANFILES	= Makefile.in
 
 icondir			= $(SCIM_ICONDIR)
 icon_DATA		= scim-anthy.png \
 			  scim-anthy-dict.png \
-			  scim-anthy-swap-colors.png
+			  scim-anthy-swap-colors.png \
+			  scim-anthy-hiragana.png \
+			  scim-anthy-katakana.png \
+			  scim-anthy-halfkana.png \
+			  scim-anthy-halfwidth-alnum.png \
+			  scim-anthy-fullwidth-alnum.png \
+			  scim-anthy-direct.png
 
 styledir		= $(SCIM_ANTHY_DATADIR)/style
 style_DATA		= atok.sty \
@@ -34,5 +40,11 @@ style_DATA		= atok.sty \
 			  nicola-j.sty \
 			  oasys100j.sty \
 			  tron-dvorak.sty \
-			  tron-qwerty-jp.sty
-EXTRA_DIST		= $(icon_DATA) $(style_DATA)
+			  tron-qwerty-jp.sty \
+			  tsuki-2-203-101.sty \
+			  tsuki-2-203-106.sty
+
+dictiondir		= $(SCIM_ANTHY_DATADIR)
+diction_DATA		= diction conjugation
+
+EXTRA_DIST		= $(icon_DATA) $(style_DATA) $(diction_DATA)
