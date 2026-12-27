@@ -8,13 +8,13 @@ Section: utils
 Build-Depends:
  debhelper-compat (= 13),
  libanthy-dev,
- scim,
- libscim-dev,
+ libgtk-4-dev,
+ libscim-dev (>= 1.5.0),
+ libx11-dev,
  pkgconf,
- libltdl-dev,
 Vcs-Browser: https://salsa.debian.org/debian/scim-anthy
 Vcs-Git: https://salsa.debian.org/debian/scim-anthy.git
-Homepage: https://github.com/tzhuan/scim-anthy
+Homepage: https://github.com/scim-im/scim-anthy
 
 Package: scim-anthy
 Architecture: any
@@ -22,7 +22,7 @@ Depends:
  ${shlibs:Depends},
  ${misc:Depends},
  anthy,
- scim (<< 1.5),
+ scim (>= 1.5.0),
 Recommends:
  kasumi,
 Description: SCIM IMEngine module for Anthy
