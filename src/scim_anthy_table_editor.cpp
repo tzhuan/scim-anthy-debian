@@ -14,7 +14,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -124,48 +124,58 @@ static void
 scim_anthy_table_editor_init (ScimAnthyTableEditor *editor)
 {
     gtk_dialog_add_buttons (GTK_DIALOG (editor),
-                            GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE,
+                            _("_Close"), GTK_RESPONSE_CLOSE,
                             NULL);
 
     gtk_window_set_default_size (GTK_WINDOW (editor), 350, 250);
-    gtk_window_set_position (GTK_WINDOW (editor),
-                             GTK_WIN_POS_CENTER_ON_PARENT);
+
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 5);
+    gtk_widget_set_margin_end (hbox, 5);
+    gtk_widget_set_margin_top (hbox, 5);
+    gtk_widget_set_margin_bottom (hbox, 5);
+    gtk_box_append (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (editor))), hbox);
+
+    GtkWidget *label = gtk_label_new_with_mnemonic (_("Table _entries:"));
+    gtk_box_append (GTK_BOX (hbox), label);
 
     // edit area
-    GtkWidget *hbox = gtk_hbox_new (FALSE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox), 5);
-    gtk_box_pack_start (GTK_BOX (GTK_DIALOG (editor)->vbox), hbox,
-                        TRUE, TRUE, 0);
-    gtk_widget_show (hbox);
+    hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 5);
+    gtk_widget_set_margin_end (hbox, 5);
+    gtk_widget_set_margin_top (hbox, 5);
+    gtk_widget_set_margin_bottom (hbox, 5);
+    gtk_box_append (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (editor))), hbox);
+    gtk_widget_set_vexpand (hbox, TRUE);
 
     // tree view area
-    GtkWidget *scrwin = gtk_scrolled_window_new (NULL, NULL);
-    gtk_scrolled_window_set_shadow_type (GTK_SCROLLED_WINDOW (scrwin),
-                                         GTK_SHADOW_IN);
+    GtkWidget *scrwin = gtk_scrolled_window_new ();
+    gtk_scrolled_window_set_has_frame (GTK_SCROLLED_WINDOW (scrwin), TRUE);
     gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scrwin),
                                     GTK_POLICY_AUTOMATIC,
                                     GTK_POLICY_AUTOMATIC);
-    gtk_box_pack_start (GTK_BOX (hbox), scrwin, TRUE, TRUE, 0);
-    gtk_widget_show (scrwin);
+    gtk_box_append (GTK_BOX (hbox), scrwin);
+    gtk_widget_set_hexpand (scrwin, TRUE);
 
     GtkWidget *treeview = gtk_tree_view_new ();
     editor->treeview = treeview;
-    gtk_container_add (GTK_CONTAINER (scrwin), treeview);
-    gtk_widget_show (treeview);
+    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scrwin), treeview);
+
+    gtk_label_set_mnemonic_widget (GTK_LABEL (label), treeview);
 
     GtkTreeSelection *selection;
     selection = gtk_tree_view_get_selection (GTK_TREE_VIEW (treeview));
     g_signal_connect (G_OBJECT (selection), "changed",
                       G_CALLBACK (on_table_view_selection_changed), editor);
 
-    gtk_tree_view_set_rules_hint (GTK_TREE_VIEW (treeview), TRUE);
     gtk_tree_view_set_headers_clickable (GTK_TREE_VIEW (treeview), TRUE);
 
     // button area
-    GtkWidget *vbox = gtk_vbox_new (FALSE, 0);
+    GtkWidget *vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
     editor->button_area = vbox;
-    gtk_box_pack_start (GTK_BOX (hbox), vbox, FALSE, FALSE, 5);
-    gtk_widget_show (vbox);
+    gtk_box_append (GTK_BOX (hbox), vbox);
+    gtk_widget_set_margin_start (vbox, 5);
+    gtk_widget_set_margin_end (vbox, 5);
 
     editor->entries = NULL;
 }
@@ -235,44 +245,50 @@ scim_anthy_table_editor_set_columns (ScimAnthyTableEditor *editor,
     // entries
     for (int i = 0; i < n_cols; i++) {
         GtkWidget *label = gtk_label_new_with_mnemonic (titles[i]);
-        gtk_misc_set_alignment (GTK_MISC (label), 0.0, 0.5);
-        gtk_box_pack_start (GTK_BOX (editor->button_area), label, FALSE, FALSE, 2);
-        gtk_widget_show (label);
+        gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+        gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+        gtk_box_append (GTK_BOX (editor->button_area), label);
+        gtk_widget_set_margin_top (label, 2);
+        gtk_widget_set_margin_bottom (label, 2);
 
         GtkWidget *entry = gtk_entry_new ();
-        gtk_box_pack_start (GTK_BOX (editor->button_area), entry,
-                            FALSE, FALSE, 2);
+        gtk_box_append (GTK_BOX (editor->button_area), entry);
+        gtk_widget_set_margin_top (entry, 2);
+        gtk_widget_set_margin_bottom (entry, 2);
         gtk_widget_set_size_request (entry, 80, -1);
         g_signal_connect (G_OBJECT (entry), "activate",
                           G_CALLBACK (on_entry_activate), editor);
         g_signal_connect (G_OBJECT (entry), "changed",
                           G_CALLBACK (on_entry_changed), editor);
         if (i == 0)
-            g_signal_connect (G_OBJECT (entry), "insert-text",
+            // GTK4 emits insert-text on the entry's GtkText delegate.
+            g_signal_connect (G_OBJECT (gtk_editable_get_delegate (GTK_EDITABLE (entry))),
+                              "insert-text",
                               G_CALLBACK (on_sequence_entry_insert_text),
                               editor);
-        gtk_widget_show (entry);
         gtk_label_set_mnemonic_widget (GTK_LABEL (label), entry);
 
         editor->entries = g_list_append (editor->entries, entry);
     }
 
     // buttons
-    GtkWidget *button = gtk_button_new_from_stock (GTK_STOCK_ADD);
+    GtkWidget *button = gtk_button_new_with_mnemonic (_("_Add"));
     editor->add_button = button;
-    gtk_box_pack_start (GTK_BOX (editor->button_area), button, FALSE, FALSE, 5);
+    gtk_box_append (GTK_BOX (editor->button_area), button);
+    gtk_widget_set_margin_top (button, 5);
+    gtk_widget_set_margin_bottom (button, 5);
     g_signal_connect (G_OBJECT (button), "clicked",
                       G_CALLBACK (on_add_button_clicked), editor);
     gtk_widget_set_sensitive (button, FALSE);
-    gtk_widget_show (button);
 
-    button = gtk_button_new_from_stock (GTK_STOCK_REMOVE);
+    button = gtk_button_new_with_mnemonic (_("_Remove"));
     editor->remove_button = button;
-    gtk_box_pack_start (GTK_BOX (editor->button_area), button, FALSE, FALSE, 5);
+    gtk_box_append (GTK_BOX (editor->button_area), button);
+    gtk_widget_set_margin_top (button, 5);
+    gtk_widget_set_margin_bottom (button, 5);
     g_signal_connect (G_OBJECT (button), "clicked",
                       G_CALLBACK (on_remove_button_clicked), editor);
     gtk_widget_set_sensitive (button, FALSE);
-    gtk_widget_show (button);
 
     // clean
     g_object_unref (store);
@@ -283,11 +299,11 @@ scim_anthy_table_editor_get_nth_text (ScimAnthyTableEditor *editor, guint nth)
 {
     g_return_val_if_fail (SCIM_ANTHY_IS_TABLE_EDITOR (editor), "");
 
-    GtkEntry *entry = GTK_ENTRY (g_list_nth_data (editor->entries, nth));
+    GtkWidget *entry = GTK_WIDGET (g_list_nth_data (editor->entries, nth));
     if (!entry)
         return "";
 
-    return gtk_entry_get_text (entry);
+    return gtk_editable_get_text (GTK_EDITABLE (entry));
 }
 
 static void
@@ -331,7 +347,7 @@ scim_anthy_table_editor_add_entry (ScimAnthyTableEditor *editor)
          node;
          i++, node = g_list_next (node))
     {
-        const char *text = gtk_entry_get_text (GTK_ENTRY (node->data));
+        const char *text = gtk_editable_get_text (GTK_EDITABLE (node->data));
         gtk_list_store_set (GTK_LIST_STORE (model), &iter,
                             i, text,
                             -1);
@@ -472,12 +488,12 @@ on_table_view_selection_changed (GtkTreeSelection *selection, gpointer data)
             gtk_tree_model_get (model, &iter,
                                 i, &str,
                                 -1);
-            gtk_entry_set_text (GTK_ENTRY (node->data), str);
+            gtk_editable_set_text (GTK_EDITABLE (node->data), str);
             g_free (str);
         }
     } else {
         for (node = editor->entries; node; node = g_list_next (node))
-            gtk_entry_set_text (GTK_ENTRY (node->data), "");
+            gtk_editable_set_text (GTK_EDITABLE (node->data), "");
     }
 }
 
@@ -511,7 +527,7 @@ on_entry_changed (GtkEditable *editable, gpointer data)
     if (!editor->entries || !editor->entries->data)
         return;
 
-    seq = gtk_entry_get_text (GTK_ENTRY (editor->entries->data));
+    seq = gtk_editable_get_text (GTK_EDITABLE (editor->entries->data));
     gtk_widget_set_sensitive (editor->add_button,
                               seq && *seq);
 }
@@ -523,9 +539,11 @@ on_sequence_entry_insert_text (GtkEditable *editable,
                                gint *position,
                                gpointer data)
 {
+    if (length < 0)
+        length = strlen (text);
     for (int i = 0; i < length; i++) {
        if (!isascii (text[i]) || isspace (text[i])) {
-            g_signal_stop_emission_by_name (editable, "insert_text");
+            g_signal_stop_emission_by_name (editable, "insert-text");
             return;
         }
     }

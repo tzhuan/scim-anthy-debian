@@ -13,14 +13,13 @@
 ##
 ## You should have received a copy of the GNU General Public License
 ## along with this program; if not, write to the Free Software
-## Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+## Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 AM_CPPFLAGS = \
 	-DSCIM_ANTHY_LOCALEDIR=\"$(datadir)/locale\" \
 	-DSCIM_ICONDIR=\"@SCIM_ICONDIR@\" \
 	-DSCIM_ANTHY_DATADIR=\"@SCIM_ANTHY_DATADIR@\" \
-	-DSCIM_ANTHY_STYLEDIR=\"@SCIM_ANTHY_DATADIR@/style\"
-INCLUDE	= \
+	-DSCIM_ANTHY_STYLEDIR=\"@SCIM_ANTHY_DATADIR@/style\" \
 	-I$(top_builddir) \
 	-I$(top_srcdir) \
 	-I$(top_srcdir)/src 
@@ -47,8 +46,9 @@ noinst_HEADERS = \
 	scim_anthy_table_editor.h \
 	scim_anthy_utils.h \
 	scim_anthy_color_button.h \
-	scim_anthy_helper.h
-
+	scim_anthy_helper.h \
+	scim_anthy_diction.h \
+	scim_anthy_const.h
 
 #
 # IMEngine Module
@@ -69,18 +69,17 @@ anthy_la_SOURCES = \
 	scim_anthy_nicola.cpp \
 	scim_anthy_default_tables.cpp \
 	scim_anthy_style_file.cpp \
-	scim_anthy_utils.cpp
+	scim_anthy_utils.cpp \
+	scim_anthy_diction.cpp
 
 anthy_la_CFLAGS   = @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@ @ANTHY_CFLAGS@
 anthy_la_CXXFLAGS = @SCIM_CFLAGS@ @SCIM_DEBUG_FLAGS@ @ANTHY_CFLAGS@
 
 anthy_la_LDFLAGS = \
 	-avoid-version \
-	-rpath $(moduledir) \
 	-module \
-	@LIBTOOL_EXPORT_OPTIONS@ \
-	@SCIM_LIBS@ \
-	@ANTHY_LIBS@
+	@LIBTOOL_EXPORT_OPTIONS@
+anthy_la_LIBADD = @SCIM_LIBS@ @ANTHY_LIBS@ @LTLIBINTL@
 
 
 #
@@ -98,6 +97,7 @@ anthy_imengine_setup_la_SOURCES = \
 	scim_anthy_setup_romaji.cpp \
 	scim_anthy_setup_kana.cpp \
 	scim_anthy_style_file.cpp \
+	scim_anthy_key2kana_table.cpp \
 	scim_anthy_default_tables.cpp \
 	scim_anthy_prefs.cpp \
 	scim_anthy_utils.cpp \
@@ -111,12 +111,11 @@ anthy_imengine_setup_la_CXXFLAGS= @SCIM_GTKUTILS_CFLAGS@ \
 				  @SCIM_CFLAGS@ \
 				  @SCIM_DEBUG_FLAGS@
 anthy_imengine_setup_la_LDFLAGS = -avoid-version \
-                                  -rpath $(setupmoduledir) \
                                   -module \
-                                  @LIBTOOL_EXPORT_OPTIONS@ \
-                                  @SCIM_GTKUTILS_LIBS@ \
-                                  @INTLLIBS@ \
-                                  @SCIM_LIBS@
+                                  @LIBTOOL_EXPORT_OPTIONS@
+anthy_imengine_setup_la_LIBADD  = @SCIM_GTKUTILS_LIBS@ \
+                                  @SCIM_LIBS@ \
+                                  @LTLIBINTL@
 
 
 #
@@ -129,16 +128,30 @@ helpermoduledir          = @SCIM_MODULEDIR@/Helper
 helpermodule_LTLIBRARIES = $(HELPER_MODULE)
 
 anthy_imengine_helper_la_SOURCES  = scim_anthy_helper.cpp
-anthy_imengine_helper_la_CFLAGS   = @GTK2_CFLAGS@ \
+
+anthy_imengine_helper_la_CFLAGS   = @SCIM_GTKUTILS_CFLAGS@ \
+				    @X11_CFLAGS@ \
 				    @SCIM_CFLAGS@ \
 				    @SCIM_DEBUG_FLAGS@
-anthy_imengine_helper_la_CXXFLAGS = @GTK2_CFLAGS@ \
+anthy_imengine_helper_la_CXXFLAGS = @SCIM_GTKUTILS_CFLAGS@ \
+				    @X11_CFLAGS@ \
 				    @SCIM_CFLAGS@ \
 				    @SCIM_DEBUG_FLAGS@
 anthy_imengine_helper_la_LDFLAGS  = -avoid-version \
-                                    -rpath $(setupmoduledir) \
                                     -module \
-				    @LIBTOOL_EXPORT_OPTIONS@ \
-				    @GTK2_LIBS@ \
-				    @INTLLIBS@ \
-				    @SCIM_LIBS@
+				    @LIBTOOL_EXPORT_OPTIONS@
+anthy_imengine_helper_la_LIBADD   = @SCIM_GTKUTILS_LIBS@ \
+				    @X11_LIBS@ \
+				    @SCIM_LIBS@ \
+				    @LTLIBINTL@
+
+# SCIM loads modules with dlopen(3); the libtool archives are not needed.
+install-data-hook:
+	rm -f $(DESTDIR)$(moduledir)/anthy.la
+	rm -f $(DESTDIR)$(setupmoduledir)/anthy-imengine-setup.la
+	rm -f $(DESTDIR)$(helpermoduledir)/anthy-imengine-helper.la
+
+uninstall-hook:
+	rm -f $(DESTDIR)$(moduledir)/anthy.so
+	rm -f $(DESTDIR)$(setupmoduledir)/anthy-imengine-setup.so
+	rm -f $(DESTDIR)$(helpermoduledir)/anthy-imengine-helper.so
