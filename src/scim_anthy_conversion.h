@@ -14,11 +14,10 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#ifndef __SCIM_ANTHY_CONVERSION_H__
-#define __SCIM_ANTHY_CONVERSION_H__
+#pragma once
 
 #define Uses_SCIM_ICONV
 #define Uses_SCIM_ATTRIBUTE
@@ -75,19 +74,15 @@ public:
     virtual ~Conversion ();
 
     // starting and finishing
-    void          convert                (WideString    source,
-                                          CandidateType ctype,
-                                          bool          single_segment);
     void          convert                (CandidateType type
                                           = SCIM_ANTHY_CANDIDATE_DEFAULT,
                                           bool          single_segment = false);
     void          convert                (const WideString &source,
                                           bool          single_segment = false);
     void          predict                (void);
-    void          clear                  (void);
+    void          clear                  (int           segment_id = -1);
     void          commit                 (int           segment_id = -1,
                                           bool          learn      = true);
-
     // getting status
     bool          is_converting          (void);
     bool          is_predicting          (void);
@@ -115,7 +110,13 @@ public:
     void          select_candidate       (int           candidate_id,
                                           int           segment_id = -1);
 
+    // prefereneces
+    bool          set_dict_encoding      (String        type);
+
 private:
+    void          convert                (WideString    source,
+                                          CandidateType ctype,
+                                          bool          single_segment);
     void          get_reading_substr     (WideString   &string,
                                           int           segment_id,
                                           int           candidate_id,
@@ -123,6 +124,7 @@ private:
                                           int           seg_len);
     WideString    get_prediction_string  (int           candidate_id);
     void          join_all_segments      (void);
+    bool          force_learn            (int           segment_id);
 
 private:
     AnthyInstance      &m_anthy;
@@ -134,14 +136,13 @@ private:
 
     // status variables
     ConversionSegments  m_segments;
-    int                 m_start_id;    // number of commited segments
+    int                 m_start_id;    // number of committed segments
     int                 m_cur_segment; // relative position from m_start_id
     bool                m_predicting;
 };
 
 }
 
-#endif /* __SCIM_ANTHY_READING_H__ */
 /*
 vi:ts=4:nowrap:ai:expandtab
 */

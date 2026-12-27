@@ -14,8 +14,10 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
+
+#include <string.h>
 
 #include "scim_anthy_kana.h"
 #include "scim_anthy_factory.h"
@@ -93,7 +95,8 @@ KanaConvertor::~KanaConvertor ()
 }
 
 bool
-KanaConvertor::can_append (const KeyEvent & key)
+KanaConvertor::can_append (const KeyEvent & key,
+                           bool             ignore_space)
 {
     // ignore key release.
     if (key.is_key_release ())
@@ -196,8 +199,17 @@ KanaConvertor::append (const KeyEvent & key,
 
     String s;
     s += key.get_ascii_code ();
-    result = utf8_mbstowcs (s);
     raw    = s;
+
+    return append (raw, result, pending);
+}
+
+bool
+KanaConvertor::append (const String & str,
+                       WideString   & result,
+                       WideString   & pending)
+{
+    result = utf8_mbstowcs (str);
     m_pending = String ();
 
     return false;

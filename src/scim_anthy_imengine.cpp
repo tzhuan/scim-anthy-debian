@@ -2,6 +2,7 @@
 /*
  *  Copyright (C) 2004 - 2005 Hiroyuki Ikezoe <poincare@ikezoe.net>
  *  Copyright (C) 2004 - 2005 Takuro Ashie <ashie@homa.ne.jp>
+ *  Copyright (C) 2006 - 2007 Takashi Nakamoto <bluedwarf@bpost.plala.or.jp>
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -15,7 +16,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 /*
@@ -27,6 +28,9 @@
 #define Uses_SCIM_IMENGINE
 #define Uses_SCIM_LOOKUP_TABLE
 #define Uses_SCIM_CONFIG_BASE
+
+#define Uses_STL_VECTOR
+#define Uses_STL_ALGORITHM
 
 #ifdef HAVE_CONFIG_H
   #include <config.h>
@@ -42,7 +46,7 @@
 #include "scim_anthy_prefs.h"
 #include "scim_anthy_intl.h"
 #include "scim_anthy_utils.h"
-#include "scim_anthy_helper.h"
+#include "scim_anthy_diction.h"
 
 #define SCIM_PROP_PREFIX                     "/IMEngine/Anthy"
 #define SCIM_PROP_INPUT_MODE                 "/IMEngine/Anthy/InputMode"
@@ -99,9 +103,11 @@ AnthyInstance::AnthyInstance (AnthyFactory   *factory,
       m_preedit_string_visible (false),
       m_lookup_table_visible   (false),
       m_n_conv_key_pressed     (0),
+      m_diction_service        (m_factory->m_config),
       m_prev_input_mode        (SCIM_ANTHY_MODE_HIRAGANA),
       m_conv_mode              (SCIM_ANTHY_CONVERSION_MULTI_SEGMENT),
       m_helper_started         (false),
+      m_helper_can_place_windows (false),
       m_timeout_id_seq         (0)
 {
     SCIM_DEBUG_IMENGINE(1) << "Create Anthy Instance : ";
@@ -147,10 +153,10 @@ AnthyInstance::process_key_event_input (const KeyEvent &key)
         m_preedit.get_candidates (table);
         if (table.number_of_candidates () > 0) {
             table.show_cursor (false);
-            update_lookup_table (table);
-            show_lookup_table ();
+            update_lookup_table_advanced (table);
+            show_lookup_table_advanced ();
         } else {
-            hide_lookup_table ();
+            hide_lookup_table_advanced ();
         }
     }
 
@@ -194,9 +200,25 @@ AnthyInstance::process_key_event_input (const KeyEvent &key)
 bool
 AnthyInstance::process_key_event_lookup_keybind (const KeyEvent& key)
 {
+    std::vector<Action>::iterator it;
+
     m_last_key = key;
 
-    std::vector<Action>::iterator it;
+    /* try to find a "insert a blank" action to be not stolen a blank key
+     * when entering the pseudo ascii mode.
+     */
+    if (get_pseudo_ascii_mode () != 0 &&
+        m_factory->m_romaji_pseudo_ascii_blank_behavior &&
+        m_preedit.is_pseudo_ascii_mode ()) {
+        for (it  = m_factory->m_actions.begin();
+             it != m_factory->m_actions.end();
+             it++) {
+            if (it->match_action_name ("INSERT_SPACE") &&
+                it->perform (this, key)) {
+                return true;
+            }
+        }
+    }
     for (it  = m_factory->m_actions.begin();
          it != m_factory->m_actions.end();
          it++)
@@ -314,24 +336,20 @@ AnthyInstance::select_candidate_no_direct (unsigned int item)
     if (m_preedit.is_predicting () && !m_preedit.is_converting ())
         action_predict ();
 
-    if (!is_selecting_candidates ()) return;
+    if (!is_selecting_candidates ())
+        return;
 
     // update lookup table
     m_lookup_table.set_cursor_pos_in_current_page (item);
-    update_lookup_table (m_lookup_table);
+    update_lookup_table_advanced (m_lookup_table);
 
     // update preedit
     m_preedit.select_candidate (m_lookup_table.get_cursor_pos ());
     set_preedition ();
 
     // update aux string
-    if (m_factory->m_show_candidates_label) {
-        char buf[256];
-        sprintf (buf, _("Candidates (%d/%d)"),
-                 m_lookup_table.get_cursor_pos () + 1,
-                 m_lookup_table.number_of_candidates ());
-        update_aux_string (utf8_mbstowcs (buf));
-    }
+    if (m_factory->m_show_candidates_label)
+        set_aux_string ();
 }
 
 void
@@ -368,7 +386,7 @@ AnthyInstance::lookup_table_page_up ()
 
     m_lookup_table.page_up ();
 
-    update_lookup_table (m_lookup_table);
+    update_lookup_table_advanced (m_lookup_table);
 }
 
 void
@@ -385,7 +403,7 @@ AnthyInstance::lookup_table_page_down ()
 
     m_lookup_table.page_down ();
 
-    update_lookup_table (m_lookup_table);
+    update_lookup_table_advanced (m_lookup_table);
 }
 
 void
@@ -397,6 +415,10 @@ AnthyInstance::reset ()
     m_lookup_table.clear ();
     unset_lookup_table ();
 
+    hide_lookup_table_advanced ();
+    hide_aux_string_advanced ();
+    hide_note ();
+
     hide_preedit_string ();
     m_preedit_string_visible = false;
     set_preedition ();
@@ -407,7 +429,8 @@ AnthyInstance::focus_in ()
 {
     SCIM_DEBUG_IMENGINE(2) << "focus_in.\n";
 
-    hide_aux_string ();
+    hide_aux_string_advanced ();
+    hide_note ();
 
     if (m_preedit_string_visible) {
         set_preedition ();
@@ -417,10 +440,18 @@ AnthyInstance::focus_in ()
     }
 
     if (m_lookup_table_visible && is_selecting_candidates ()) {
-        update_lookup_table (m_lookup_table);
-        show_lookup_table ();
+        if (m_factory->m_show_candidates_label &&
+            m_lookup_table.number_of_candidates() > 0)
+        {
+            set_aux_string ();
+            show_aux_string_advanced ();
+        } else {
+            hide_aux_string ();
+        }
+        update_lookup_table_advanced (m_lookup_table);
+        show_lookup_table_advanced ();
     } else {
-        hide_lookup_table ();
+        hide_lookup_table_advanced ();
     }
 
     install_properties ();
@@ -429,7 +460,6 @@ AnthyInstance::focus_in ()
         start_helper (String (SCIM_ANTHY_HELPER_UUID));
 
     Transaction send;
-    send.put_command (SCIM_TRANS_CMD_REQUEST);
     send.put_command (SCIM_TRANS_CMD_FOCUS_IN);
     send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
 }
@@ -439,8 +469,16 @@ AnthyInstance::focus_out ()
 {
     SCIM_DEBUG_IMENGINE(2) << "focus_out.\n";
 
+    if (m_preedit.is_preediting ()) {
+        if (m_factory->m_behavior_on_focus_out == "Clear")
+            reset ();
+        else if (m_factory->m_behavior_on_focus_out == "Commit")
+            action_commit (m_factory->m_learn_on_auto_commit);
+        else
+            action_commit (m_factory->m_learn_on_auto_commit);
+    }
+
     Transaction send;
-    send.put_command (SCIM_TRANS_CMD_REQUEST);
     send.put_command (SCIM_TRANS_CMD_FOCUS_OUT);
     send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
 }
@@ -451,6 +489,16 @@ AnthyInstance::set_preedition (void)
     update_preedit_string (m_preedit.get_string (),
                            m_preedit.get_attribute_list ());
     update_preedit_caret (m_preedit.get_caret_pos());
+}
+
+void
+AnthyInstance::set_aux_string (void)
+{
+    char buf[256];
+    sprintf (buf, _("Candidates (%d/%d)"),
+             m_lookup_table.get_cursor_pos () + 1,
+             m_lookup_table.number_of_candidates ());
+    update_aux_string_advanced (utf8_mbstowcs (buf));
 }
 
 void
@@ -476,7 +524,7 @@ AnthyInstance::set_lookup_table (void)
             return;
 
         // set position
-        update_lookup_table (m_lookup_table);
+        update_lookup_table_advanced (m_lookup_table);
 
         // update preedit
         m_preedit.select_candidate (m_lookup_table.get_cursor_pos ());
@@ -491,20 +539,48 @@ AnthyInstance::set_lookup_table (void)
     if (!m_lookup_table_visible &&
         (m_preedit.is_predicting () || beyond_threshold))
     {
-        show_lookup_table ();
+        show_lookup_table_advanced ();
         m_lookup_table_visible = true;
         m_n_conv_key_pressed = 0;
 
         if (m_factory->m_show_candidates_label) {
-            char buf[256];
-            sprintf (buf, _("Candidates (%d/%d)"),
-                     m_lookup_table.get_cursor_pos () + 1,
-                     m_lookup_table.number_of_candidates ());
-            update_aux_string (utf8_mbstowcs (buf));
-            show_aux_string ();
+            set_aux_string ();
+            show_aux_string_advanced ();
+
+            // find diction
+            int start = m_lookup_table.get_current_page_start ();
+            int end = m_lookup_table.get_current_page_size ();
+            WideString note;
+            std::vector< WideString > candidates;
+            std::vector< AnthyDiction > dictions;
+            for (int i = start; i < end; i++)
+                candidates.push_back (m_lookup_table.get_candidate (i));
+
+            m_diction_service.get_dictions (candidates, dictions);
+
+            for (unsigned int i = 0; i < dictions.size (); i++)
+            {
+                note += dictions[i].get_end_form ();
+                note += utf8_mbstowcs (":\n");
+                note += dictions[i].get_diction ();
+                if( (i+1) != dictions.size() )
+                    note += utf8_mbstowcs ("\n\n");
+            }
+
+            // show diction if it exists
+            if (note.size () != 0)
+            {
+                update_note (note);
+                show_note ();
+            }
+            else
+            {
+                update_note (utf8_mbstowcs (""));
+                hide_note ();
+            }
         }
     } else if (!m_lookup_table_visible) {
-        hide_lookup_table ();
+        hide_lookup_table_advanced ();
     }
 }
 
@@ -512,12 +588,15 @@ void
 AnthyInstance::unset_lookup_table (void)
 {
     m_lookup_table.clear ();
-    hide_lookup_table ();
+    hide_lookup_table_advanced ();
     m_lookup_table_visible = false;
     m_n_conv_key_pressed = 0;
 
-    update_aux_string (utf8_mbstowcs (""));
-    hide_aux_string ();
+    update_aux_string_advanced (utf8_mbstowcs (""));
+    hide_aux_string_advanced ();
+
+    update_note (utf8_mbstowcs (""));
+    hide_note ();
 }
 
 void
@@ -574,7 +653,7 @@ AnthyInstance::install_properties (void)
         if (m_factory->m_show_conv_mode_label) {
             prop = Property (SCIM_PROP_CONV_MODE,
                              "\xE9\x80\xA3", String (""),
-                             _("Conversion mode"));
+                             _("Conversion method"));
             m_properties.push_back (prop);
 
             prop = Property (SCIM_PROP_CONV_MODE_MULTI_SEG,
@@ -695,7 +774,7 @@ AnthyInstance::install_properties (void)
                 prop = Property (SCIM_PROP_DICT_ADD_WORD,
                                  _("Add a word"),
                                  String (SCIM_ICONDIR "/" "scim-anthy-dict.png"),
-                                 _("Add a word to the dictorinay."));
+                                 _("Add a word to the dictionary."));
                 m_properties.push_back (prop);
             }
         }
@@ -710,12 +789,198 @@ AnthyInstance::install_properties (void)
                       m_preedit.get_slash_style ());
 
     register_properties (m_properties);
+
+    // for tray menu
+    if (m_tray_properties.size () <= 0) {
+        Property prop;
+
+        // input mode
+        prop = Property (SCIM_PROP_INPUT_MODE,
+                         _("Input mode"), String (""), _("Input mode"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_INPUT_MODE_HIRAGANA,
+                         _("Hiragana"), String (""), _("Hiragana"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_INPUT_MODE_KATAKANA,
+                         _("Katakana"), String (""), _("Katakana"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_INPUT_MODE_HALF_KATAKANA,
+                         _("Half width katakana"), String (""),
+                         _("Half width katakana"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_INPUT_MODE_LATIN,
+                         _("Latin"), String (""), _("Direct input"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_INPUT_MODE_WIDE_LATIN,
+                         _("Wide latin"), String (""), _("Wide latin"));
+        m_tray_properties.push_back (prop);
+
+        // typing method
+        prop = Property (SCIM_PROP_TYPING_METHOD,
+                         _("Typing method"), String (""), _("Typing method"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_TYPING_METHOD_ROMAJI,
+                         _("Romaji"), String (""), _("Romaji"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_TYPING_METHOD_KANA,
+                         _("Kana"), String (""), _("Kana"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_TYPING_METHOD_NICOLA,
+                         _("Thumb shift"), String (""), _("Thumb shift"));
+        m_tray_properties.push_back (prop);
+
+        // conversion method
+        prop = Property (SCIM_PROP_CONV_MODE,
+                         _("Conversion method"), String (""),
+                         _("Conversion method"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_CONV_MODE_MULTI_SEG,
+                         _("Multi segment"), String (""),
+                         _("Multi segment"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_CONV_MODE_SINGLE_SEG,
+                         _("Single segment"), String (""),
+                         _("Single segment"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_CONV_MODE_MULTI_REAL_TIME,
+                         _("Convert as you type (Multi segment)"),
+                         String (""),
+                         _("Convert as you type (Multi segment)"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_CONV_MODE_SINGLE_REAL_TIME,
+                         _("Convert as you type (Single segment)"),
+                         String (""),
+                         _("Convert as you type (Single segment)"));
+        m_tray_properties.push_back (prop);
+
+        // period style
+        prop = Property (SCIM_PROP_PERIOD_STYLE,
+                         _("Period style"), String (""),
+                         _("Period style"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_PERIOD_STYLE_JAPANESE,
+                         "\xE3\x80\x81\xE3\x80\x82", String (""),
+                         "\xE3\x80\x81\xE3\x80\x82");
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_PERIOD_STYLE_WIDE_LATIN_JAPANESE,
+                         "\xEF\xBC\x8C\xE3\x80\x82", String (""),
+                         "\xEF\xBC\x8C\xE3\x80\x82");
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_PERIOD_STYLE_WIDE_LATIN,
+                         "\xEF\xBC\x8C\xEF\xBC\x8E", String (""),
+                         "\xEF\xBC\x8C\xEF\xBC\x8E");
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_PERIOD_STYLE_LATIN,
+                         ",.", String (""), ",.");
+        m_tray_properties.push_back (prop);
+
+        // symbol style
+        prop = Property (SCIM_PROP_SYMBOL_STYLE,
+                         _("Symbol style"),
+                         String (""),
+                         _("Symbol style"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_SYMBOL_STYLE_JAPANESE,
+                         UTF8_BRACKET_CORNER_BEGIN
+                         UTF8_BRACKET_CORNER_END
+                         UTF8_MIDDLE_DOT,
+                         String (""),
+                         UTF8_BRACKET_CORNER_BEGIN
+                         UTF8_BRACKET_CORNER_END
+                         UTF8_MIDDLE_DOT);
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_SYMBOL_STYLE_CORNER_BRACKET_SLASH,
+                         UTF8_BRACKET_CORNER_BEGIN
+                         UTF8_BRACKET_CORNER_END
+                         UTF8_SLASH_WIDE,
+                         String (""),
+                         UTF8_BRACKET_CORNER_BEGIN
+                         UTF8_BRACKET_CORNER_END
+                         UTF8_SLASH_WIDE);
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_SYMBOL_STYLE_BRACKET_MIDDLE_DOT,
+                         UTF8_BRACKET_WIDE_BEGIN
+                         UTF8_BRACKET_WIDE_END
+                         UTF8_MIDDLE_DOT,
+                         String (""),
+                         UTF8_BRACKET_WIDE_BEGIN
+                         UTF8_BRACKET_WIDE_END
+                         UTF8_MIDDLE_DOT);
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_SYMBOL_STYLE_BRACKET_SLASH,
+                         UTF8_BRACKET_WIDE_BEGIN
+                         UTF8_BRACKET_WIDE_END
+                         UTF8_SLASH_WIDE,
+                         String (""),
+                         UTF8_BRACKET_WIDE_BEGIN
+                         UTF8_BRACKET_WIDE_END
+                         UTF8_SLASH_WIDE);
+        m_tray_properties.push_back (prop);
+
+        // dictionary
+        prop = Property (SCIM_PROP_DICT,
+                         _("Dictionary"),
+                         String (SCIM_ICONDIR "/" "scim-anthy-dict.png"),
+                         _("Dictionary menu"));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_DICT_LAUNCH_ADMIN_TOOL,
+                         _("Edit the dictionary"),
+                         String (SCIM_ICONDIR "/" "scim-anthy-dict.png"),
+                         _("Launch the dictionary administration tool."));
+        m_tray_properties.push_back (prop);
+
+        prop = Property (SCIM_PROP_DICT_ADD_WORD,
+                         _("Add a word"),
+                         String (SCIM_ICONDIR "/" "scim-anthy-dict.png"),
+                         _("Add a word to the dictorinay."));
+        m_tray_properties.push_back (prop);
+    }
+
+    if (m_factory->m_show_tray_icon) {
+        Transaction send;
+        send.put_command (SCIM_ANTHY_TRANS_CMD_INIT_TRAY_MENU);
+        send.put_data (m_tray_properties);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    }
 }
 
 void
 AnthyInstance::set_input_mode (InputMode mode)
 {
     const char *label = "";
+
+    //Clear or commit current preedit text when exit Japanese mode.
+    if (m_preedit.is_preediting () &&
+        (mode == SCIM_ANTHY_MODE_LATIN || mode == SCIM_ANTHY_MODE_WIDE_LATIN))
+    {
+        if (m_factory->m_behavior_on_focus_out == "Clear")
+            reset ();
+        else if (m_factory->m_behavior_on_focus_out == "Commit")
+            action_commit (m_factory->m_learn_on_auto_commit);
+        else
+            action_commit (m_factory->m_learn_on_auto_commit);
+    }
 
     switch (mode) {
     case SCIM_ANTHY_MODE_HIRAGANA:
@@ -744,6 +1009,14 @@ AnthyInstance::set_input_mode (InputMode mode)
         if (it != m_properties.end ()) {
             it->set_label (label);
             update_property (*it);
+
+            if (m_factory->m_show_tray_icon)
+            {
+                Transaction send;
+                send.put_command (SCIM_ANTHY_TRANS_CMD_SET_INPUT_MODE);
+                send.put_data (mode);
+                send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+            }
         }
     }
 
@@ -819,11 +1092,14 @@ AnthyInstance::set_typing_method (TypingMethod method)
 
     if (method != get_typing_method ()) {
         Key2KanaTable *fundamental_table = NULL;
-        if (method == SCIM_ANTHY_TYPING_METHOD_ROMAJI)
+
+        if (method == SCIM_ANTHY_TYPING_METHOD_ROMAJI) {
             fundamental_table = m_factory->m_custom_romaji_table;
-        else if (method == SCIM_ANTHY_TYPING_METHOD_KANA)
+        } else if (method == SCIM_ANTHY_TYPING_METHOD_KANA) {
             fundamental_table = m_factory->m_custom_kana_table;
+        }
         m_preedit.set_typing_method (method);
+        m_preedit.set_pseudo_ascii_mode (get_pseudo_ascii_mode ());
     }
 }
 
@@ -1110,15 +1386,17 @@ AnthyInstance::action_delete (void)
 bool
 AnthyInstance::action_insert_space (void)
 {
-    if (m_preedit.is_preediting ())
-        return false;
+    String str;
+    bool is_wide = false, retval = false;
 
-    bool is_wide = false;
+    if (m_preedit.is_preediting () && !m_factory->m_romaji_pseudo_ascii_blank_behavior)
+        return false;
 
     if (m_factory->m_space_type == "FollowMode") {
         InputMode mode = get_input_mode ();
         if (mode == SCIM_ANTHY_MODE_LATIN ||
-            mode == SCIM_ANTHY_MODE_HALF_KATAKANA)
+            mode == SCIM_ANTHY_MODE_HALF_KATAKANA ||
+            m_preedit.is_pseudo_ascii_mode ())
         {
             is_wide = false;
         } else {
@@ -1129,26 +1407,38 @@ AnthyInstance::action_insert_space (void)
     }
 
     if (is_wide) {
-        commit_string (utf8_mbstowcs ("\xE3\x80\x80"));
-        return true;
+        str = "\xE3\x80\x80";
+        retval = true;
     } else if (get_typing_method () == SCIM_ANTHY_TYPING_METHOD_NICOLA || // FIXME! it's a ad-hoc solution.
+               m_preedit.is_pseudo_ascii_mode () ||
                (m_last_key.code != SCIM_KEY_space &&
                 m_last_key.code != SCIM_KEY_KP_Space))
     {
-        commit_string (utf8_mbstowcs (" "));
-        return true;
+        str = " ";
+        retval = true;
     }
 
-    return false;
+    if (retval) {
+        if (m_preedit.is_pseudo_ascii_mode ()) {
+            m_preedit.append (m_last_key, str);
+            show_preedit_string ();
+            m_preedit_string_visible = true;
+            set_preedition ();
+        } else {
+            commit_string (utf8_mbstowcs (str));
+        }
+    }
+
+    return retval;
 }
 
 bool 
 AnthyInstance::action_insert_alternative_space (void)
 {
+    bool is_wide = false;
+
     if (m_preedit.is_preediting ())
         return false;
-
-    bool is_wide = false;
 
     if (m_factory->m_space_type == "FollowMode") {
         InputMode mode = get_input_mode ();
@@ -1381,6 +1671,8 @@ AnthyInstance::action_commit_first_segment (void)
     commit_string (m_preedit.get_segment_string (0));
     if (m_factory->m_learn_on_manual_commit)
         m_preedit.commit (0);
+    else
+        m_preedit.clear (0);
 
     set_preedition ();
 
@@ -1404,6 +1696,8 @@ AnthyInstance::action_commit_selected_segment (void)
         commit_string (m_preedit.get_segment_string (i));
     if (m_factory->m_learn_on_manual_commit)
         m_preedit.commit (m_preedit.get_selected_segment ());
+    else
+        m_preedit.clear (m_preedit.get_selected_segment ());
 
     set_preedition ();
 
@@ -1426,6 +1720,8 @@ AnthyInstance::action_commit_first_segment_reverse_preference (void)
     commit_string (m_preedit.get_segment_string (0));
     if (!m_factory->m_learn_on_manual_commit)
         m_preedit.commit (0);
+    else
+        m_preedit.clear (0);
 
     set_preedition ();
 
@@ -1449,6 +1745,8 @@ AnthyInstance::action_commit_selected_segment_reverse_preference (void)
         commit_string (m_preedit.get_segment_string (i));
     if (!m_factory->m_learn_on_manual_commit)
         m_preedit.commit (m_preedit.get_selected_segment ());
+    else
+        m_preedit.clear (m_preedit.get_selected_segment ());
 
     set_preedition ();
 
@@ -1559,7 +1857,9 @@ AnthyInstance::action_candidates_page_down (void)
 bool
 AnthyInstance::action_select_candidate (unsigned int i)
 {
-    if (!m_lookup_table_visible) return false;
+    // FIXME! m_lookup_table_visible should be set as true also on predicting
+    if (!m_lookup_table_visible && !m_preedit.is_predicting ())
+        return false;
 
     if (m_preedit.is_predicting () && !m_preedit.is_converting () &&
         m_factory->m_use_direct_key_on_predict)
@@ -1770,6 +2070,19 @@ AnthyInstance::action_half_katakana_mode (void)
 }
 
 bool
+AnthyInstance::action_cancel_pseudo_ascii_mode (void)
+{
+    if (!m_preedit.is_preediting ())
+        return false;
+    if (!m_preedit.is_pseudo_ascii_mode ())
+        return false;
+
+    m_preedit.reset_pseudo_ascii_mode ();
+
+    return true;
+}
+
+bool
 AnthyInstance::convert_kana (CandidateType type)
 {
     if (!m_preedit.is_preediting ())
@@ -1947,7 +2260,39 @@ AnthyInstance::action_reconvert (void)
 bool
 AnthyInstance::action_add_word (void)
 {
-    util_launch_program (m_factory->m_add_word_command.c_str ());
+    IConvert iconv("EUC-JP");
+    String yomi;
+    CommonLookupTable candidates;
+
+    // get yomi
+    if(m_preedit.is_converting())
+    {
+        m_preedit.get_candidates(candidates, m_preedit.get_selected_segment () );
+        if( candidates.number_of_candidates() >= 2 )
+        {
+            iconv.convert(yomi,
+                          candidates.get_candidate( candidates.number_of_candidates()  - 2 ));
+        }
+    }
+    else if(m_preedit.is_preediting())
+    {
+        iconv.convert(yomi, m_preedit.get_string());
+        reset();
+    }
+
+    if( m_factory->m_add_word_command_yomi_option.length() > 0 &&
+        yomi.length() > 0)
+    {
+        String command = m_factory->m_add_word_command;
+        command += String(" ") + m_factory->m_add_word_command_yomi_option;
+        command += String(" ") + yomi;
+        util_launch_program( command.c_str() );
+    }
+    else
+    {
+        util_launch_program (m_factory->m_add_word_command.c_str ());
+    }
+
 
     return true;
 }
@@ -1994,7 +2339,7 @@ AnthyInstance::timeout_add (uint32 time_msec, timeout_func timeout_fn,
     /*
      * FIXME! Obsoleted closures should be removed at somewhere.
      * Currenly only NICOLA related timer uses this feature and it will be
-     * removed each time on key press event so memory leaks doesn't exit.
+     * removed each time on key press event so memory leaks doesn't exist.
      */
 
     Transaction send;
@@ -2110,6 +2455,8 @@ AnthyInstance::process_helper_event (const String &helper_uuid,
     switch (cmd) {
     case SCIM_ANTHY_TRANS_CMD_GET_SELECTION:
     {
+        // For reconversion feature, but this code is ad-hoc solution.
+
         WideString selection, surround;
         if (!reader.get_data (selection) || selection.empty ())
             break;
@@ -2117,22 +2464,31 @@ AnthyInstance::process_helper_event (const String &helper_uuid,
         int cursor;
         unsigned int len = selection.length ();
         if (!get_surrounding_text (surround, cursor, len, len))
-            break;
-
-        if (surround.length () - cursor >= len &&
-            surround.substr (cursor, len) == selection)
         {
-            delete_surrounding_text (0, len);
-            m_preedit.convert (selection);
-            set_preedition ();
-            set_lookup_table ();
-        } else if (cursor >= (int) len &&
-                   surround.substr (cursor - len, len) == selection)
+            // We expect application to delete selection text.
+            m_preedit.convert(selection);
+            set_preedition();
+            set_lookup_table();
+        }
+        else
         {
-            delete_surrounding_text (0 - len, len);
-            m_preedit.convert (selection);
-            set_preedition ();
-            set_lookup_table ();
+            // This code will conflict if same string exists at both before and
+            // after the caret.
+            if (surround.length () - cursor >= len &&
+                surround.substr (cursor, len) == selection)
+            {
+                delete_surrounding_text (0, len);
+                m_preedit.convert (selection);
+                set_preedition ();
+                set_lookup_table ();
+            } else if (cursor >= (int) len &&
+                       surround.substr (cursor - len, len) == selection)
+            {
+                delete_surrounding_text (0 - len, len);
+                m_preedit.convert (selection);
+                set_preedition ();
+                set_lookup_table ();
+            }
         }
         break;
     }
@@ -2147,8 +2503,57 @@ AnthyInstance::process_helper_event (const String &helper_uuid,
         }
         break;
     }
-    default:
+    case SCIM_ANTHY_TRANS_CMD_ATTACHMENT_SUCCESS:
+    {
+        // Helpers before GTK4 send no flag and can always place windows.
+        uint32 can_place = 1;
+        reader.get_data (can_place);
+        m_helper_can_place_windows = can_place != 0;
+
+        if (m_factory->m_show_tray_icon)
+        {
+            Transaction send;
+            send.put_command (SCIM_ANTHY_TRANS_CMD_SET_INPUT_MODE);
+            send.put_data (get_input_mode ());
+            send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);    
+
+            Transaction send2;
+            send2.put_command (SCIM_ANTHY_TRANS_CMD_INIT_TRAY_MENU);
+            send2.put_data (m_tray_properties);
+            send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send2);
+        }
+
         break;
+    }
+    case SCIM_ANTHY_TRANS_CMD_CHANGE_INPUT_MODE:
+    {
+        uint32 tmp;
+        reader.get_data (tmp);
+        set_input_mode ((InputMode) tmp);
+        break;
+    }
+    case SCIM_ANTHY_TRANS_CMD_TRIGGER_PROPERTY:
+    {
+        String key;
+        if (reader.get_data (key))
+            trigger_property (key);
+
+        break;
+    }
+    case SCIM_ANTHY_TRANS_CMD_SELECT_CANDIDATE:
+    {
+        uint32 n;
+        if (reader.get_data (n))
+        {
+            select_candidate (n);
+        }
+
+        break;
+    }
+    default:
+    {
+        break;
+    }
     }
 }
 
@@ -2173,16 +2578,19 @@ AnthyInstance::reload_config (const ConfigPointer &config)
             m_preedit.set_input_mode (SCIM_ANTHY_MODE_WIDE_LATIN);
     }
 
-    // set typing method
+    // set typing method and pseudo ASCII mode
     if (m_on_init || !m_factory->m_show_typing_method_label) {
-        if (m_factory->m_typing_method == "NICOLA")
+        if (m_factory->m_typing_method == "NICOLA") {
             m_preedit.set_typing_method (SCIM_ANTHY_TYPING_METHOD_NICOLA);
-        else if (m_factory->m_typing_method == "Kana")
+        } else if (m_factory->m_typing_method == "Kana") {
             m_preedit.set_typing_method (SCIM_ANTHY_TYPING_METHOD_KANA);
-        else
+        } else {
             m_preedit.set_typing_method (SCIM_ANTHY_TYPING_METHOD_ROMAJI);
+        }
+        m_preedit.set_pseudo_ascii_mode (get_pseudo_ascii_mode ());
     } else {
-        m_preedit.set_typing_method (m_preedit.get_typing_method ());
+        m_preedit.set_typing_method (get_typing_method ());
+        m_preedit.set_pseudo_ascii_mode (get_pseudo_ascii_mode ());
     }
 
     // set conversion mode
@@ -2245,7 +2653,14 @@ AnthyInstance::reload_config (const ConfigPointer &config)
 
     // setup toolbar
     m_properties.clear ();
+    m_tray_properties.clear ();
     install_properties ();
+
+    // set encoding
+    m_preedit.set_dict_encoding (m_factory->m_dict_encoding);
+
+    // set diction
+    m_diction_service.reload_config (config);
 }
 
 bool
@@ -2267,6 +2682,137 @@ AnthyInstance::is_realtime_conversion (void)
     else
         return false;
 }
+
+int
+AnthyInstance::get_pseudo_ascii_mode (void)
+{
+    int retval = 0;
+    TypingMethod m = get_typing_method ();
+
+    if (m == SCIM_ANTHY_TYPING_METHOD_ROMAJI) {
+        if (m_factory->m_romaji_pseudo_ascii_mode)
+            retval |= SCIM_ANTHY_PSEUDO_ASCII_TRIGGERED_CAPITALIZED;
+    }
+
+    return retval;
+}
+
+// The helper draws the custom lookup window only where it can place it at the
+// caret (X11). Until it says so, and where it cannot, the panel is used.
+bool
+AnthyInstance::use_custom_lookup_window (void) const
+{
+    return m_factory->m_use_custom_lookup_window && m_helper_can_place_windows;
+}
+
+void
+AnthyInstance::show_aux_string_advanced (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_SHOW_AUX_STRING);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        show_aux_string ();
+    }
+}
+
+void
+AnthyInstance::hide_aux_string_advanced (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_HIDE_AUX_STRING);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        hide_aux_string ();
+    }
+}
+
+void
+AnthyInstance::update_aux_string_advanced (const WideString &str,
+                                           const AttributeList &attrs)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_UPDATE_AUX_STRING);
+        send.put_data (str);
+        send.put_data (attrs);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        update_aux_string (str, attrs);
+    }
+}
+
+void
+AnthyInstance::show_lookup_table_advanced (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_SHOW_LOOKUP_TABLE);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        show_lookup_table ();
+    }
+}
+
+void
+AnthyInstance::hide_lookup_table_advanced (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_HIDE_LOOKUP_TABLE);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        hide_lookup_table ();
+    }
+}
+
+
+void
+AnthyInstance::update_lookup_table_advanced (const LookupTable &table)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_TRANS_CMD_UPDATE_LOOKUP_TABLE);
+        send.put_data (table);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    } else {
+        update_lookup_table (table);
+    }
+}
+
+void
+AnthyInstance::show_note (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_ANTHY_TRANS_CMD_SHOW_NOTE);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    }
+}
+
+void
+AnthyInstance::hide_note (void)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_ANTHY_TRANS_CMD_HIDE_NOTE);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    }
+}
+
+void
+AnthyInstance::update_note (const WideString &str)
+{
+    if (use_custom_lookup_window ()) {
+        Transaction send;
+        send.put_command (SCIM_ANTHY_TRANS_CMD_UPDATE_NOTE);
+        send.put_data (str);
+        send_helper_event (String (SCIM_ANTHY_HELPER_UUID), send);
+    }
+}
+
 /*
 vi:ts=4:nowrap:ai:expandtab
 */

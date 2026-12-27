@@ -15,7 +15,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifndef __SCIM_ANTHY_KEY2KANA_BASE_H__
@@ -36,11 +36,15 @@ public:
         {};
     virtual ~Key2KanaConvertorBase        () {};
 
-    virtual bool       can_append         (const KeyEvent   & key)       = 0;
+    virtual bool       can_append         (const KeyEvent   & key,
+                                           bool               ignore_space = false) = 0;
     virtual bool       append             (const KeyEvent   & key,
                                            WideString       & result,
                                            WideString       & pending,
                                            String           & raw)       = 0;
+    virtual bool       append             (const String     & raw,
+                                           WideString       & result,
+                                           WideString       & pending)   = 0;
     virtual void       clear              (void)                         = 0;
 
     virtual bool       is_pending         (void)                         = 0;
@@ -48,6 +52,11 @@ public:
     virtual WideString flush_pending      (void)                         = 0;
     virtual void       reset_pending      (const WideString & result,
                                            const String     & raw)       = 0;
+
+    virtual void       reset_pseudo_ascii_mode       (void)
+        {}
+    virtual bool       process_pseudo_ascii_mode     (const WideString & wstr)
+        { return false; }
 
     virtual void       set_case_sensitive (bool               sensitive)
         { m_case_sensitive = sensitive; }

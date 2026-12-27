@@ -15,7 +15,7 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+ *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -65,15 +65,15 @@ static GtkWidget *create_kana_window                 (GtkWindow            *pare
 static GtkWidget *create_nicola_window               (GtkWindow            *parent);
 
 static void     setup_kana_page                      (void);
-static void     setup_kana_layout_menu               (GtkOptionMenu        *omenu);
-static void     setup_nicola_layout_menu             (GtkOptionMenu        *omenu);
+static void     setup_kana_layout_menu               (GtkWidget        *omenu);
+static void     setup_nicola_layout_menu             (GtkWidget        *omenu);
 static void     setup_kana_window_value              (ScimAnthyTableEditor *editor);
 static void     setup_nicola_window_value            (ScimAnthyTableEditor *editor);
 
 static bool     load_kana_layout                     (void);
 static bool     load_nicola_layout                   (void);
 
-static void     on_kana_layout_menu_changed          (GtkOptionMenu        *omenu,
+static void     on_kana_layout_menu_changed          (GtkWidget        *omenu,
                                                       gpointer              user_data);
 static void     on_kana_customize_button_clicked     (GtkWidget            *button,
                                                       gpointer              data);
@@ -85,7 +85,7 @@ static void     on_kana_table_editor_remove_entry    (ScimAnthyTableEditor *edit
                                                       gpointer              data);
 static void     on_kana_table_editor_removed_entry   (ScimAnthyTableEditor *editor,
                                                       gpointer              data);
-static void     on_nicola_layout_menu_changed        (GtkOptionMenu        *omenu,
+static void     on_nicola_layout_menu_changed        (GtkWidget        *omenu,
                                                       gpointer              user_data);
 static void     on_nicola_customize_button_clicked   (GtkWidget            *button,
                                                       gpointer              data);
@@ -101,122 +101,146 @@ static void     on_nicola_table_editor_removed_entry (ScimAnthyTableEditor *edit
 GtkWidget *
 kana_page_create_ui (void)
 {
-    GtkWidget *vbox;
+    GtkWidget *vbox, *hbox, *label;
 
-    vbox = gtk_vbox_new (FALSE, 0);
-    gtk_widget_show (vbox);
+    vbox = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_margin_start (vbox, 8);
+    gtk_widget_set_margin_end (vbox, 8);
+    gtk_widget_set_margin_top (vbox, 8);
+    gtk_widget_set_margin_bottom (vbox, 8);
+
+    GtkWidget *table = gtk_grid_new ();
+    gtk_box_append (GTK_BOX (vbox), table);
+    gtk_widget_set_margin_top (table, 4);
+    gtk_widget_set_margin_bottom (table, 4);
 
     // JIS Kana Layout
-    GtkWidget *hbox = gtk_hbox_new (FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 4);
-    gtk_widget_show (hbox);
-
-    GtkWidget *label = gtk_label_new (_("<b>JIS Kana Layout</b>"));
-    gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 4);
-    gtk_widget_show (label);
-
-    GtkWidget *alignment = gtk_alignment_new (0.5, 0.5, 1.0, 1.0);
-    gtk_alignment_set_padding (GTK_ALIGNMENT (alignment), 0, 8, 24, 0);
-    gtk_box_pack_start (GTK_BOX (vbox), alignment, FALSE, FALSE, 0);
-    gtk_widget_show (alignment);
+    create_subgroup_label (_("<b>JIS Kana Layout</b>"),
+                           GTK_WIDGET (table), 0);
 
     /* kana table */
-    hbox = gtk_hbox_new (FALSE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox), 4);
-    gtk_container_add (GTK_CONTAINER (alignment), hbox);
-    gtk_widget_show(hbox);
+    GtkWidget *alignment = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_grid_attach (GTK_GRID (table), alignment, 0, 1, 1, 1);
+    gtk_widget_set_margin_start (alignment, 24);
+    gtk_widget_set_margin_end (alignment, 4);
+    gtk_widget_set_margin_top (alignment, 4);
+    gtk_widget_set_margin_bottom (alignment, 4);
 
     label = gtk_label_new_with_mnemonic (_("La_yout:"));
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 2);
-    gtk_widget_show (label);
+    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_box_append (GTK_BOX (alignment), label);
 
-    GtkWidget *omenu = gtk_option_menu_new ();
+    hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 4);
+    gtk_widget_set_margin_end (hbox, 4);
+    gtk_widget_set_margin_top (hbox, 4);
+    gtk_widget_set_margin_bottom (hbox, 4);
+    gtk_grid_attach (GTK_GRID (table), hbox, 1, 1, 3, 1);
+    gtk_widget_set_hexpand (hbox, TRUE);
+    gtk_widget_set_vexpand (hbox, TRUE);
+
+    GtkWidget *omenu = gtk_combo_box_text_new ();
     __widget_kana_layout_menu = omenu;
     g_signal_connect (G_OBJECT (omenu), "changed",
                       G_CALLBACK (on_kana_layout_menu_changed), NULL);
-    gtk_box_pack_start (GTK_BOX (hbox), omenu, FALSE, FALSE, 2);
-    gtk_widget_show (omenu);
+    gtk_box_append (GTK_BOX (hbox), omenu);
+    gtk_widget_set_hexpand (omenu, TRUE);
+    gtk_widget_set_margin_start (omenu, 2);
+    gtk_widget_set_margin_end (omenu, 2);
 
     gtk_label_set_mnemonic_widget (GTK_LABEL(label), omenu);
 
     GtkWidget *button = gtk_button_new_with_mnemonic (_("_Customize..."));
     g_signal_connect (G_OBJECT (button), "clicked",
                       G_CALLBACK (on_kana_customize_button_clicked), NULL);
-    gtk_box_pack_start (GTK_BOX (hbox), button, FALSE, FALSE, 2);
-    gtk_widget_show (button);
+    gtk_box_append (GTK_BOX (hbox), button);
+    gtk_widget_set_margin_start (button, 2);
+    gtk_widget_set_margin_end (button, 2);
+
+
+    // padding
+    label = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_size_request (label, -1, 4);
+    gtk_grid_attach (GTK_GRID (table), label, 0, 2, 4, 1);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_widget_set_margin_top (label, 4);
+    gtk_widget_set_margin_bottom (label, 4);
 
 
     // Thumb Shift Layout
-    hbox = gtk_hbox_new (FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (vbox), hbox, FALSE, FALSE, 4);
-    gtk_widget_show (hbox);
-
-    label = gtk_label_new (_("<b>Thumb Shift Layout</b>"));
-    gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 4);
-    gtk_widget_show (label);
-
-    alignment = gtk_alignment_new (0.5, 0.5, 1.0, 1.0);
-    gtk_alignment_set_padding (GTK_ALIGNMENT (alignment), 0, 0, 24, 0);
-    gtk_box_pack_start (GTK_BOX (vbox), alignment, FALSE, FALSE, 0);
-    gtk_widget_show (alignment);
-
-    GtkWidget *vbox2 = gtk_vbox_new (FALSE, 0);
-    gtk_container_add (GTK_CONTAINER (alignment), vbox2);
-    gtk_widget_show (vbox2);
+    create_subgroup_label (_("<b>Thumb Shift Layout</b>"),
+                           GTK_WIDGET (table), 3);
 
     /* nicola table */
-    hbox = gtk_hbox_new (FALSE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox), 4);
-    gtk_box_pack_start (GTK_BOX (vbox2), hbox, FALSE, FALSE, 0);
-    gtk_widget_show(hbox);
+    alignment = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_grid_attach (GTK_GRID (table), alignment, 0, 4, 1, 1);
+    gtk_widget_set_margin_start (alignment, 24);
+    gtk_widget_set_margin_end (alignment, 4);
+    gtk_widget_set_margin_top (alignment, 4);
+    gtk_widget_set_margin_bottom (alignment, 4);
 
     label = gtk_label_new_with_mnemonic (_("La_yout:"));
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 2);
-    gtk_widget_show (label);
+    gtk_label_set_xalign (GTK_LABEL (label), 0.0);
+    gtk_label_set_yalign (GTK_LABEL (label), 0.5);
+    gtk_widget_set_margin_start (label, 4);
+    gtk_widget_set_margin_end (label, 4);
+    gtk_box_append (GTK_BOX (alignment), label);
 
-    omenu = gtk_option_menu_new ();
+    hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 4);
+    gtk_widget_set_margin_end (hbox, 4);
+    gtk_widget_set_margin_top (hbox, 4);
+    gtk_widget_set_margin_bottom (hbox, 4);
+    gtk_grid_attach (GTK_GRID (table), hbox, 1, 4, 3, 1);
+    gtk_widget_set_hexpand (hbox, TRUE);
+    gtk_widget_set_vexpand (hbox, TRUE);
+
+    omenu = gtk_combo_box_text_new ();
     __widget_nicola_layout_menu = omenu;
     g_signal_connect (G_OBJECT (omenu), "changed",
                       G_CALLBACK (on_nicola_layout_menu_changed), NULL);
-    gtk_box_pack_start (GTK_BOX (hbox), omenu, FALSE, FALSE, 2);
-    gtk_widget_show (omenu);
+    gtk_box_append (GTK_BOX (hbox), omenu);
+    gtk_widget_set_hexpand (omenu, TRUE);
+    gtk_widget_set_margin_start (omenu, 2);
+    gtk_widget_set_margin_end (omenu, 2);
 
     gtk_label_set_mnemonic_widget (GTK_LABEL(label), omenu);
 
     button = gtk_button_new_with_mnemonic (_("_Customize..."));
     g_signal_connect (G_OBJECT (button), "clicked",
                       G_CALLBACK (on_nicola_customize_button_clicked), NULL);
-    gtk_box_pack_start (GTK_BOX (hbox), button, FALSE, FALSE, 2);
-    gtk_widget_show (button);
+    gtk_box_append (GTK_BOX (hbox), button);
+    gtk_widget_set_margin_start (button, 2);
+    gtk_widget_set_margin_end (button, 2);
 
     /* thumb shift keys */
-    hbox = gtk_hbox_new (FALSE, 0);
-    gtk_box_pack_start (GTK_BOX (vbox2), hbox, FALSE, FALSE, 0);
-    gtk_widget_show (hbox);
-
-    GtkWidget *table = gtk_table_new (2, 2, FALSE);
-    gtk_box_pack_start (GTK_BOX (vbox2), table, FALSE, FALSE, 4);
-    gtk_widget_show (table);
+    hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_box_append (GTK_BOX (vbox), hbox);
 
     // left
     GtkWidget *widget = create_entry (SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY,
-                                      GTK_TABLE (table), 0);
-    gtk_entry_set_editable (GTK_ENTRY (widget), FALSE);
+                                      GTK_WIDGET (table), 5);
+    set_left_padding (widget, 20);
+    gtk_editable_set_editable (GTK_EDITABLE (widget), FALSE);
     widget = create_key_select_button (SCIM_ANTHY_CONFIG_LEFT_THUMB_SHIFT_KEY,
-                                       GTK_TABLE (table), 0);
+                                       GTK_WIDGET (table), 5);
 
     // right
     widget = create_entry (SCIM_ANTHY_CONFIG_RIGHT_THUMB_SHIFT_KEY,
-                           GTK_TABLE (table), 1);
-    gtk_entry_set_editable (GTK_ENTRY (widget), FALSE);
+                           GTK_WIDGET (table), 6);
+    set_left_padding (widget, 20);
+    gtk_editable_set_editable (GTK_EDITABLE (widget), FALSE);
     widget = create_key_select_button (SCIM_ANTHY_CONFIG_RIGHT_THUMB_SHIFT_KEY,
-                                       GTK_TABLE (table), 1);
+                                       GTK_WIDGET (table), 6);
 
     /* NICOLA time */
-    create_spin_button (SCIM_ANTHY_CONFIG_NICOLA_TIME,
-                        GTK_TABLE (table), 3);
+    widget = create_spin_button (SCIM_ANTHY_CONFIG_NICOLA_TIME,
+                                 GTK_WIDGET (table), 7);
+    set_left_padding (widget, 20);
 
     // prepare
     setup_kana_page ();
@@ -267,38 +291,40 @@ create_kana_window (GtkWindow *parent)
     gtk_window_set_transient_for (GTK_WINDOW (dialog),
                                   GTK_WINDOW (parent));
     gtk_window_set_title (GTK_WINDOW (dialog),
-                          _("Customize kana layout table"));
+                          _("Customize Kana Layout Table"));
 
     // option menu area
-    GtkWidget *hbox = gtk_hbox_new (FALSE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox), 4);
-    gtk_box_pack_start (GTK_BOX (GTK_DIALOG (dialog)->vbox), hbox,
-                        FALSE, FALSE, 0);
-    gtk_box_reorder_child (GTK_BOX (GTK_DIALOG (dialog)->vbox), hbox, 0);
-    gtk_widget_show(hbox);
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 4);
+    gtk_widget_set_margin_end (hbox, 4);
+    gtk_widget_set_margin_top (hbox, 4);
+    gtk_widget_set_margin_bottom (hbox, 4);
+    gtk_box_prepend (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), hbox);
 
     GtkWidget *label = gtk_label_new_with_mnemonic (_("Layout _table:"));
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 2);
-    gtk_widget_show (label);
+    gtk_box_append (GTK_BOX (hbox), label);
+    gtk_widget_set_margin_start (label, 2);
+    gtk_widget_set_margin_end (label, 2);
 
-    GtkWidget *omenu = gtk_option_menu_new ();
+    GtkWidget *omenu = gtk_combo_box_text_new ();
     __widget_kana_layout_menu2 = omenu;
     g_object_add_weak_pointer (G_OBJECT (omenu),
                                (gpointer*) &__widget_kana_layout_menu2);
-    gtk_box_pack_start (GTK_BOX (hbox), omenu, FALSE, FALSE, 2);
-    setup_kana_layout_menu (GTK_OPTION_MENU (omenu));
-    gtk_option_menu_set_history
-        (GTK_OPTION_MENU (omenu),
-         gtk_option_menu_get_history (
-             GTK_OPTION_MENU (__widget_kana_layout_menu)));
-    gtk_widget_show (omenu);
+    gtk_box_append (GTK_BOX (hbox), omenu);
+    gtk_widget_set_margin_start (omenu, 2);
+    gtk_widget_set_margin_end (omenu, 2);
+    setup_kana_layout_menu (omenu);
+    gtk_combo_box_set_active (
+		GTK_COMBO_BOX (omenu),
+		gtk_combo_box_get_active (GTK_COMBO_BOX (__widget_kana_layout_menu)));
 
     gtk_label_set_mnemonic_widget (GTK_LABEL(label), omenu);
 
 #if 0
     GtkWidget *button = gtk_button_new_with_mnemonic ("Save _as...");
-    gtk_box_pack_start (GTK_BOX (hbox), button, FALSE, FALSE, 2);
-    gtk_widget_show (button);
+    gtk_box_append (GTK_BOX (hbox), button);
+    gtk_widget_set_margin_start (button, 2);
+    gtk_widget_set_margin_end (button, 2);
 #endif
 
     // set data and connect signals
@@ -339,38 +365,40 @@ create_nicola_window (GtkWindow *parent)
     gtk_window_set_transient_for (GTK_WINDOW (dialog),
                                   GTK_WINDOW (parent));
     gtk_window_set_title (GTK_WINDOW (dialog),
-                          _("Customize thumb shift layout table"));
+                          _("Customize Thumb Shift Layout Table"));
 
     // option menu area
-    GtkWidget *hbox = gtk_hbox_new (FALSE, 0);
-    gtk_container_set_border_width (GTK_CONTAINER (hbox), 4);
-    gtk_box_pack_start (GTK_BOX (GTK_DIALOG (dialog)->vbox), hbox,
-                        FALSE, FALSE, 0);
-    gtk_box_reorder_child (GTK_BOX (GTK_DIALOG (dialog)->vbox), hbox, 0);
-    gtk_widget_show(hbox);
+    GtkWidget *hbox = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_set_margin_start (hbox, 4);
+    gtk_widget_set_margin_end (hbox, 4);
+    gtk_widget_set_margin_top (hbox, 4);
+    gtk_widget_set_margin_bottom (hbox, 4);
+    gtk_box_prepend (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), hbox);
 
     GtkWidget *label = gtk_label_new_with_mnemonic (_("Layout _table:"));
-    gtk_box_pack_start (GTK_BOX (hbox), label, FALSE, FALSE, 2);
-    gtk_widget_show (label);
-
-    GtkWidget *omenu = gtk_option_menu_new ();
+    gtk_box_append (GTK_BOX (hbox), label);
+    gtk_widget_set_margin_start (label, 2);
+    gtk_widget_set_margin_end (label, 2);
+    
+    GtkWidget *omenu = gtk_combo_box_text_new ();
     __widget_nicola_layout_menu2 = omenu;
     g_object_add_weak_pointer (G_OBJECT (omenu),
                                (gpointer*) &__widget_nicola_layout_menu2);
-    gtk_box_pack_start (GTK_BOX (hbox), omenu, FALSE, FALSE, 2);
-    setup_nicola_layout_menu (GTK_OPTION_MENU (omenu));
-    gtk_option_menu_set_history
-        (GTK_OPTION_MENU (omenu),
-         gtk_option_menu_get_history (
-             GTK_OPTION_MENU (__widget_nicola_layout_menu)));
-    gtk_widget_show (omenu);
+    gtk_box_append (GTK_BOX (hbox), omenu);
+    gtk_widget_set_margin_start (omenu, 2);
+    gtk_widget_set_margin_end (omenu, 2);
+    setup_nicola_layout_menu (omenu);
+    gtk_combo_box_set_active (
+		GTK_COMBO_BOX (omenu),
+		gtk_combo_box_get_active (GTK_COMBO_BOX (__widget_nicola_layout_menu)));
 
     gtk_label_set_mnemonic_widget (GTK_LABEL(label), omenu);
 
 #if 0
     GtkWidget *button = gtk_button_new_with_mnemonic ("Save _as...");
-    gtk_box_pack_start (GTK_BOX (hbox), button, FALSE, FALSE, 2);
-    gtk_widget_show (button);
+    gtk_box_append (GTK_BOX (hbox), button);
+    gtk_widget_set_margin_start (button, 2);
+    gtk_widget_set_margin_end (button, 2);
 #endif
 
     // set data and connect signals
@@ -397,28 +425,27 @@ create_nicola_window (GtkWindow *parent)
 static void
 setup_kana_page (void)
 {
-    setup_kana_layout_menu (GTK_OPTION_MENU (__widget_kana_layout_menu));
-    setup_nicola_layout_menu (GTK_OPTION_MENU (__widget_nicola_layout_menu));
+    setup_kana_layout_menu (__widget_kana_layout_menu);
+    setup_nicola_layout_menu (__widget_nicola_layout_menu);
 }
 
 static void
-setup_kana_layout_menu (GtkOptionMenu *omenu)
+setup_kana_layout_menu (GtkWidget *omenu)
 {
-    GtkWidget *menu = gtk_menu_new ();
-    gtk_option_menu_set_menu (GTK_OPTION_MENU (omenu),
-                              menu);
-    gtk_widget_show (menu);
+    gtk_combo_box_text_remove_all (GTK_COMBO_BOX_TEXT (omenu));
+    theme_menu_append (omenu, KANA_LAYOUT_INDEX_USER_DEFINED, _("User defined"));
+    theme_menu_append (omenu, KANA_LAYOUT_INDEX_DEFAULT, _("Default"));
 
-    // create menu items
-    GtkWidget *menuitem = gtk_menu_item_new_with_label (_("User defined"));
-    gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-
-    menuitem = gtk_menu_item_new_with_label (_("Default"));
-    gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-    gtk_widget_show (menuitem);
+    gint active_index = KANA_LAYOUT_INDEX_DEFAULT;
+    bool check_list = false;
+    if (__config_kana_layout_file == __user_style_file.get_file_name ()) {
+        active_index = KANA_LAYOUT_INDEX_USER_DEFINED;
+    } else {
+        check_list = true;
+    }
 
     StyleFiles::iterator it;
-    unsigned int i;
+    gint i;
     for (i = 0, it = __style_list.begin ();
          it != __style_list.end ();
          i++, it++)
@@ -427,65 +454,36 @@ setup_kana_layout_menu (GtkOptionMenu *omenu)
         if (!it->get_entry_list (section, __kana_fund_table))
             continue;
 
-        menuitem = gtk_menu_item_new_with_label (_(it->get_title().c_str()));
-        g_object_set_data (G_OBJECT (menuitem),
-                           INDEX_KEY, GINT_TO_POINTER (i));
-        gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-        gtk_widget_show (menuitem);
-    }
+		theme_menu_append (omenu, i + 2, _(it->get_title().c_str()));
 
-    // set default value
-    g_signal_handlers_block_by_func (
-        G_OBJECT (omenu),
-        (gpointer) (on_kana_layout_menu_changed),
-        NULL);
-
-    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                 KANA_LAYOUT_INDEX_DEFAULT);
-
-    if (__config_kana_layout_file == __user_style_file.get_file_name ()) {
-        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                     KANA_LAYOUT_INDEX_USER_DEFINED);
-
-    } else {
-        GList *node, *list = gtk_container_get_children (GTK_CONTAINER (menu));
-        for (i = 2, node = g_list_next (g_list_next (list));
-             node;
-             i++, node = g_list_next (node))
-        {
-            gint idx = GPOINTER_TO_INT (
-                g_object_get_data (G_OBJECT (node->data), INDEX_KEY));
-            if (__style_list[idx].get_file_name () == __config_kana_layout_file) {
-                gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), i);
-                break;
+        if (check_list) {
+            if (it->get_file_name () == __config_kana_layout_file) {
+                active_index = i + 2; // 2: user-define + default
+                check_list = false;
             }
         }
     }
 
-    g_signal_handlers_unblock_by_func (
-        G_OBJECT (omenu),
-        (gpointer) (on_kana_layout_menu_changed),
-        NULL);
+    theme_menu_set_active (omenu, active_index);
 }
 
 static void
-setup_nicola_layout_menu (GtkOptionMenu *omenu)
+setup_nicola_layout_menu (GtkWidget *omenu)
 {
-    GtkWidget *menu = gtk_menu_new ();
-    gtk_option_menu_set_menu (GTK_OPTION_MENU (omenu),
-                              menu);
-    gtk_widget_show (menu);
+	gtk_combo_box_text_remove_all (GTK_COMBO_BOX_TEXT (omenu));
+	theme_menu_append (omenu, NICOLA_LAYOUT_INDEX_USER_DEFINED, _("User defined"));
+	theme_menu_append (omenu, NICOLA_LAYOUT_INDEX_DEFAULT, _("Default"));
 
-    // create menu items
-    GtkWidget *menuitem = gtk_menu_item_new_with_label (_("User defined"));
-    gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-
-    menuitem = gtk_menu_item_new_with_label (_("Default"));
-    gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-    gtk_widget_show (menuitem);
+    gint active_index = NICOLA_LAYOUT_INDEX_DEFAULT;
+    bool check_list = false;
+    if (__config_nicola_layout_file == __user_style_file.get_file_name ()) {
+        active_index = NICOLA_LAYOUT_INDEX_USER_DEFINED;
+    } else {
+        check_list = true;
+    }
 
     StyleFiles::iterator it;
-    unsigned int i;
+    gint i;
     for (i = 0, it = __style_list.begin ();
          it != __style_list.end ();
          i++, it++)
@@ -494,45 +492,17 @@ setup_nicola_layout_menu (GtkOptionMenu *omenu)
         if (!it->get_entry_list (section, __nicola_fund_table))
             continue;
 
-        menuitem = gtk_menu_item_new_with_label (_(it->get_title().c_str()));
-        g_object_set_data (G_OBJECT (menuitem),
-                           INDEX_KEY, GINT_TO_POINTER (i));
-        gtk_menu_shell_append (GTK_MENU_SHELL (menu), menuitem);
-        gtk_widget_show (menuitem);
-    }
+		theme_menu_append (omenu, i + 2, _(it->get_title().c_str()));
 
-    // set default value
-    g_signal_handlers_block_by_func (
-        G_OBJECT (omenu),
-        (gpointer) (on_nicola_layout_menu_changed),
-        NULL);
-
-    gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                 NICOLA_LAYOUT_INDEX_DEFAULT);
-
-    if (__config_nicola_layout_file == __user_style_file.get_file_name ()) {
-        gtk_option_menu_set_history (GTK_OPTION_MENU (omenu),
-                                     NICOLA_LAYOUT_INDEX_USER_DEFINED);
-
-    } else {
-        GList *node, *list = gtk_container_get_children (GTK_CONTAINER (menu));
-        for (i = 2, node = g_list_next (g_list_next (list));
-             node;
-             i++, node = g_list_next (node))
-        {
-            gint idx = GPOINTER_TO_INT (
-                g_object_get_data (G_OBJECT (node->data), INDEX_KEY));
-            if (__style_list[idx].get_file_name () == __config_nicola_layout_file) {
-                gtk_option_menu_set_history (GTK_OPTION_MENU (omenu), i);
-                break;
+        if (check_list) {
+            if (it->get_file_name () == __config_nicola_layout_file) {
+                active_index = i + 2; // 2: user-define + default
+                check_list = false;
             }
         }
     }
 
-    g_signal_handlers_unblock_by_func (
-        G_OBJECT (omenu),
-        (gpointer) (on_nicola_layout_menu_changed),
-        NULL);
+    theme_menu_set_active (omenu, active_index);
 }
 
 static void
@@ -647,18 +617,9 @@ setup_default_nicola_table (void)
 static bool
 load_kana_layout (void)
 {
-    GtkOptionMenu *omenu = GTK_OPTION_MENU (__widget_kana_layout_menu);
-    gint idx = gtk_option_menu_get_history (omenu);
-    GtkWidget *menu = gtk_option_menu_get_menu (omenu);
-    GList *list = gtk_container_get_children (GTK_CONTAINER (menu));
-    GtkWidget *menuitem = GTK_WIDGET (g_list_nth_data (list, idx));
-
-    if (!menuitem)
-        return false;
-
-    gint theme_idx = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (menuitem),
-                                                         INDEX_KEY));
-
+    gint idx = theme_menu_get_active (__widget_kana_layout_menu);
+    gint theme_idx = idx - 2; // user definad and default
+    
     // set new kana table
     if (idx == KANA_LAYOUT_INDEX_USER_DEFINED) {
         // User defined table
@@ -707,18 +668,9 @@ load_kana_layout (void)
 static bool
 load_nicola_layout (void)
 {
-    GtkOptionMenu *omenu = GTK_OPTION_MENU (__widget_nicola_layout_menu);
-    gint idx = gtk_option_menu_get_history (omenu);
-    GtkWidget *menu = gtk_option_menu_get_menu (omenu);
-    GList *list = gtk_container_get_children (GTK_CONTAINER (menu));
-    GtkWidget *menuitem = GTK_WIDGET (g_list_nth_data (list, idx));
-
-    if (!menuitem)
-        return false;
-
-    gint theme_idx = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (menuitem),
-                                                         INDEX_KEY));
-
+    gint idx = theme_menu_get_active (__widget_nicola_layout_menu);
+    gint theme_idx = idx - 2; // user definad and default
+    
     // set new NICOLA table
     if (idx == NICOLA_LAYOUT_INDEX_USER_DEFINED) {
         // User defined table
@@ -785,7 +737,7 @@ has_voiced_consonant (String str)
 }
 
 static void
-on_kana_layout_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
+on_kana_layout_menu_changed (GtkWidget *omenu, gpointer user_data)
 {
     bool success;
 
@@ -794,9 +746,9 @@ on_kana_layout_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
             G_OBJECT (__widget_kana_layout_menu),
             (gpointer) (on_kana_layout_menu_changed),
             NULL);
-        gtk_option_menu_set_history (
-            GTK_OPTION_MENU (__widget_kana_layout_menu),
-            gtk_option_menu_get_history (omenu));
+        gtk_combo_box_set_active (
+            GTK_COMBO_BOX (__widget_kana_layout_menu),
+            gtk_combo_box_get_active (GTK_COMBO_BOX (omenu)));
         g_signal_handlers_unblock_by_func (
             G_OBJECT (__widget_kana_layout_menu),
             (gpointer) (on_kana_layout_menu_changed),
@@ -820,9 +772,14 @@ static void
 on_kana_customize_button_clicked (GtkWidget *button, gpointer data)
 {
     GtkWidget *widget = create_kana_window (
-        GTK_WINDOW (gtk_widget_get_toplevel (button)));
-    gtk_dialog_run (GTK_DIALOG (widget));
-    gtk_widget_destroy (widget);
+        GTK_WINDOW (gtk_widget_get_root (button)));
+    // GTK4 has no gtk_dialog_run (); the editor applies its changes as they
+    // are made, so closing it is all the response has to do.
+    gtk_window_set_modal (GTK_WINDOW (widget), TRUE);
+    gtk_window_set_destroy_with_parent (GTK_WINDOW (widget), TRUE);
+    g_signal_connect (widget, "response",
+                      G_CALLBACK (gtk_window_destroy), NULL);
+    gtk_window_present (GTK_WINDOW (widget));
 }
 
 static void
@@ -844,10 +801,10 @@ static void
 on_kana_table_editor_added_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User defined"
-    gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_kana_layout_menu2),
+    gtk_combo_box_set_active (
+        GTK_COMBO_BOX (__widget_kana_layout_menu2),
         KANA_LAYOUT_INDEX_USER_DEFINED);
-
+    
     __style_changed = true;
 }
 
@@ -865,15 +822,15 @@ static void
 on_kana_table_editor_removed_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User deined"
-    gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_kana_layout_menu2),
+    gtk_combo_box_set_active (
+        GTK_COMBO_BOX (__widget_kana_layout_menu2),
         KANA_LAYOUT_INDEX_USER_DEFINED);
-
+    
     __style_changed = true;
 }
 
 static void
-on_nicola_layout_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
+on_nicola_layout_menu_changed (GtkWidget *omenu, gpointer user_data)
 {
     bool success;
 
@@ -882,9 +839,9 @@ on_nicola_layout_menu_changed (GtkOptionMenu *omenu, gpointer user_data)
             G_OBJECT (__widget_nicola_layout_menu),
             (gpointer) (on_nicola_layout_menu_changed),
             NULL);
-        gtk_option_menu_set_history (
-            GTK_OPTION_MENU (__widget_nicola_layout_menu),
-            gtk_option_menu_get_history (omenu));
+        gtk_combo_box_set_active (
+            GTK_COMBO_BOX (__widget_nicola_layout_menu),
+            gtk_combo_box_get_active (GTK_COMBO_BOX (omenu)));
         g_signal_handlers_unblock_by_func (
             G_OBJECT (__widget_nicola_layout_menu),
             (gpointer) (on_nicola_layout_menu_changed),
@@ -908,9 +865,14 @@ static void
 on_nicola_customize_button_clicked (GtkWidget *button, gpointer data)
 {
     GtkWidget *widget = create_nicola_window (
-        GTK_WINDOW (gtk_widget_get_toplevel (button)));
-    gtk_dialog_run (GTK_DIALOG (widget));
-    gtk_widget_destroy (widget);
+        GTK_WINDOW (gtk_widget_get_root (button)));
+    // GTK4 has no gtk_dialog_run (); the editor applies its changes as they
+    // are made, so closing it is all the response has to do.
+    gtk_window_set_modal (GTK_WINDOW (widget), TRUE);
+    gtk_window_set_destroy_with_parent (GTK_WINDOW (widget), TRUE);
+    g_signal_connect (widget, "response",
+                      G_CALLBACK (gtk_window_destroy), NULL);
+    gtk_window_present (GTK_WINDOW (widget));
 }
 
 static void
@@ -928,8 +890,8 @@ static void
 on_nicola_table_editor_added_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User defined"
-    gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_nicola_layout_menu2),
+    gtk_combo_box_set_active (
+        GTK_COMBO_BOX (__widget_nicola_layout_menu2),
         NICOLA_LAYOUT_INDEX_USER_DEFINED);
 
     __style_changed = true;
@@ -949,10 +911,10 @@ static void
 on_nicola_table_editor_removed_entry (ScimAnthyTableEditor *editor, gpointer data)
 {
     // change menu item to "User deined"
-    gtk_option_menu_set_history (
-        GTK_OPTION_MENU (__widget_nicola_layout_menu2),
+    gtk_combo_box_set_active (
+        GTK_COMBO_BOX (__widget_nicola_layout_menu2),
         NICOLA_LAYOUT_INDEX_USER_DEFINED);
-
+    
     __style_changed = true;
 }
 
