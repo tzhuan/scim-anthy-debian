@@ -20,9 +20,13 @@ scim-anthy (1.5.2-0.1) unstable; urgency=medium
   * Point Homepage and debian/watch to github.com/scim-im/scim-anthy.
   * debian/copyright: point Source to GitHub, drop the removed intl/
     directory, correct the m4/ license, add data/diction, and list the
-    remaining copyright holders from the source headers.
+    remaining copyright holders from the source headers.  Add stanzas
+    for the autotools and gettext files, pkg.m4 in aclocal.m4 and the
+    po/*.po translators, and use the full GPL-2+ grant text.
+  * Drop README.Debian, whose only content was a link to a dead site.
+  * Bump Standards-Version to 4.7.4, no changes needed.
 
- -- Tz-Huan Huang <tzhuan@gmail.com>  Sun, 27 Dec 2026 15:59:29 +0900
+ -- Tz-Huan Huang <tzhuan@gmail.com>  Wed, 30 Dec 2026 14:39:59 +0900
 
 scim-anthy (1.2.7-7.1) unstable; urgency=medium
 
