@@ -1,7 +1,8 @@
 Source: scim-anthy
 Standards-Version: 4.7.4
-Maintainer: Rolf Leggewie <foss@rolf.leggewie.biz>
+Maintainer: Debian Input Method Team <debian-input-method@lists.debian.org>
 Uploaders:
+ Tz-Huan Huang <tzhuan@gmail.com>,
  Ikuya Awashiro <ikuya@oooug.jp>,
  Osamu Aoki <osamu@debian.org>,
 Section: utils
