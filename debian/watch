@@ -1,5 +1,5 @@
 Version: 5
 
-Template: Github
-Owner: scim-im
-Project: scim-anthy
+Source: https://api.github.com/repos/scim-im/scim-anthy/releases
+Matching-Pattern: https://github.com/scim-im/scim-anthy/releases/download/[^/]+/scim-anthy-@ANY_VERSION@\.tar\.xz
+Searchmode: plain
